@@ -2,7 +2,7 @@
  * 밝은 모드: Esri World Physical Map(고지도 느낌의 지형 채색, 라벨 없음).
  *   원본 타일은 8레벨까지만 있으므로 그보다 확대하면 업스케일된 색 타일을 살짝 흐리게(blur) 해
  *   깍두기 현상을 없애고, Esri World Hillshade(13레벨까지)를 multiply 로 겹쳐 지형 윤곽을 선명하게 유지한다.
- * 어두운 모드: Esri World Dark Gray Base.
+ * 어두운 모드: 같은 지형도를 어둡게 필터링(밤 지도 느낌, 영문 라벨 없음).
  * 사용: const base = BibleMapTiles.add(map, {dark:false});  base.setDark(true);
  *
  * 라벨 겹침 정리: BibleMapTiles.declutter(map, [선택자, ...])
@@ -36,18 +36,11 @@
     }
     phys.on("add", soften);
     map.on("zoomend", soften);
-    var dark = L.layerGroup([
-      tile("Canvas/World_Dark_Gray_Base", { maxNativeZoom: 16, attribution: o.attribution === false ? "" : ATTR })
-    ]);
-    var cur = null;
+    light.addTo(map);
     var api = {
       setDark: function (d) {
-        var next = d ? dark : light;
-        if (next === cur) return api;
-        if (cur) map.removeLayer(cur);
-        next.addTo(map);
-        cur = next;
-        map.getContainer().style.background = d ? "#262626" : "#a5c3d9";
+        map.getPane("tilePane").style.filter = d ? "brightness(.48) saturate(.75) contrast(1.15)" : "";
+        map.getContainer().style.background = d ? "#1d2733" : "#a5c3d9";
         return api;
       }
     };
