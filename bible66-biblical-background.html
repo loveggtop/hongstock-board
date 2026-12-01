@@ -188,6 +188,7 @@
       <div class="atlas-banner"><a href="bible-map-eras.html"><div class="ab-num">🧭</div><div><b>지도로 보는 바이블 — 시대별 세력도 (태초 → 교회)</b><span class="t">왼쪽 타임라인으로 10개 시대를 넘기면 지도 범위·지명·왕국과 속주 경계가 함께 바뀌어요.</span></div><span class="go">열기 →</span></a></div>
       <div class="atlas-banner"><a href="bible-map-jesus-route.html"><div class="ab-num">🧭</div><div><b>지도로 보는 바이블 — 예수님의 공생애 동선</b><span class="t">나사렛에서 예루살렘까지 12개 지점을 번호 순서대로, 이전·다음 카드로 따라가 보세요.</span></div><span class="go">열기 →</span></a></div>
       <div class="atlas-banner"><a href="bible-map-paul-journeys.html"><div class="ab-num">⛵</div><div><b>지도로 보는 바이블 — 바울의 전도여행과 로마행</b><span class="t">1·2·3차 전도여행과 로마로 가는 길을 번호 순서대로, 이전·다음 카드로 따라가 보세요.</span></div><span class="go">열기 →</span></a></div>
+      <div class="atlas-banner"><a href="bible-map-exile-return.html"><div class="ab-num">⛓</div><div><b>지도로 보는 바이블 — 포로와 귀환의 길</b><span class="t">북이스라엘의 앗수르 포로, 남유다의 바벨론 포로, 스룹바벨·에스라·느헤미야의 세 차례 귀환을 번호 순서대로 따라가 보세요.</span></div><span class="go">열기 →</span></a></div>
 
       <div class="controls">
         <div class="controls-inner">
@@ -1362,6 +1363,81 @@ let state = { testament:"all", cat:"전체", q:"" };
 });
 }
 
+/* 각 책 카드의 '더 깊이 보기'에 덧붙는 지도 링크 (시대 지도 bible-map-eras.html · 포로·귀환 경로 bible-map-exile-return.html). 같은 주소가 이미 있으면 건너뜀 */
+const MAP_LINKS={
+  1:[["🧭 시대 지도로 보기: 태초 시대","bible-map-eras.html#creation"],["🧭 시대 지도로 보기: 족장 시대","bible-map-eras.html#patriarchs"]],
+  2:[["🧭 시대 지도로 보기: 출애굽 시대","bible-map-eras.html#exodus"]],
+  3:[["🧭 시대 지도로 보기: 출애굽 시대","bible-map-eras.html#exodus"]],
+  4:[["🧭 시대 지도로 보기: 출애굽 시대","bible-map-eras.html#exodus"]],
+  5:[["🧭 시대 지도로 보기: 출애굽 시대","bible-map-eras.html#exodus"]],
+  6:[["🧭 시대 지도로 보기: 출애굽 시대","bible-map-eras.html#exodus"]],
+  7:[["🧭 시대 지도로 보기: 사사 시대","bible-map-eras.html#judges"]],
+  8:[["🧭 시대 지도로 보기: 사사 시대","bible-map-eras.html#judges"]],
+  9:[["🧭 시대 지도로 보기: 통일 왕국 시대","bible-map-eras.html#united"]],
+  10:[["🧭 시대 지도로 보기: 통일 왕국 시대","bible-map-eras.html#united"]],
+  11:[["🏛 분열왕국 수도 이동·전쟁 지점","bible-map-eras.html#divided"],["🧭 시대 지도로 보기: 통일 왕국 시대","bible-map-eras.html#united"],["🧭 시대 지도로 보기: 분열 왕국 시대","bible-map-eras.html#divided"]],
+  12:[["⛓ 북이스라엘의 앗수르 포로 경로 (왕하 17장)","bible-map-exile-return.html#assyria-3"],["⛓ 남유다의 바벨론 포로 경로 (왕하 24–25장)","bible-map-exile-return.html#babylon-7"],["🧭 시대 지도로 보기: 분열 왕국 시대","bible-map-eras.html#divided"],["🧭 시대 지도로 보기: 포로 시대","bible-map-eras.html#exile"]],
+  13:[["🧭 시대 지도로 보기: 통일 왕국 시대","bible-map-eras.html#united"]],
+  14:[["⛓ 바벨론 포로와 고레스 칙령 (대하 36장)","bible-map-exile-return.html#babylon-7"],["🧭 시대 지도로 보기: 통일 왕국 시대","bible-map-eras.html#united"],["🧭 시대 지도로 보기: 분열 왕국 시대","bible-map-eras.html#divided"]],
+  15:[["🏠 1차 귀환 · 스룹바벨 (스 1–6장)","bible-map-exile-return.html#return1"],["🏠 2차 귀환 · 에스라 (스 7–10장)","bible-map-exile-return.html#return2-2"],["🧭 시대 지도로 보기: 귀환 시대","bible-map-eras.html#return"]],
+  16:[["🏠 3차 귀환 · 느헤미야와 성벽 재건","bible-map-exile-return.html#return3"],["🧭 시대 지도로 보기: 귀환 시대","bible-map-eras.html#return"]],
+  17:[["🏠 수산 궁의 에스더 (귀환 경로 지도)","bible-map-exile-return.html#return2-1"],["🧭 시대 지도로 보기: 귀환 시대","bible-map-eras.html#return"]],
+  18:[["🧭 시대 지도로 보기: 족장 시대","bible-map-eras.html#patriarchs"]],
+  19:[["🧭 시대 지도로 보기: 통일 왕국 시대","bible-map-eras.html#united"]],
+  20:[["🧭 시대 지도로 보기: 통일 왕국 시대","bible-map-eras.html#united"]],
+  21:[["🧭 시대 지도로 보기: 통일 왕국 시대","bible-map-eras.html#united"]],
+  22:[["🧭 시대 지도로 보기: 통일 왕국 시대","bible-map-eras.html#united"]],
+  23:[["⛓ 앗수르의 침공과 북이스라엘 포로","bible-map-exile-return.html#assyria"],["🧭 시대 지도로 보기: 분열 왕국 시대","bible-map-eras.html#divided"]],
+  24:[["⛓ 바벨론 포로와 애굽으로 끌려간 예레미야","bible-map-exile-return.html#babylon-11"],["🧭 시대 지도로 보기: 분열 왕국 시대","bible-map-eras.html#divided"],["🧭 시대 지도로 보기: 포로 시대","bible-map-eras.html#exile"]],
+  25:[["⛓ 예루살렘 함락 (주전 586년)","bible-map-exile-return.html#babylon-7"],["🧭 시대 지도로 보기: 포로 시대","bible-map-eras.html#exile"]],
+  26:[["⛓ 그발 강가의 에스겔 (2차 포로)","bible-map-exile-return.html#babylon-5"],["🧭 시대 지도로 보기: 포로 시대","bible-map-eras.html#exile"]],
+  27:[["⛓ 다니엘이 끌려간 1차 포로 (주전 605년)","bible-map-exile-return.html#babylon-2"],["🧭 시대 지도로 보기: 포로 시대","bible-map-eras.html#exile"],["🧭 시대 지도로 보기: 귀환 시대","bible-map-eras.html#return"]],
+  28:[["⛓ 북이스라엘의 멸망과 앗수르 포로","bible-map-exile-return.html#assyria-3"],["🧭 시대 지도로 보기: 분열 왕국 시대","bible-map-eras.html#divided"]],
+  29:[["🧭 시대 지도로 보기: 분열 왕국 시대","bible-map-eras.html#divided"]],
+  30:[["⛓ 북이스라엘의 멸망과 앗수르 포로","bible-map-exile-return.html#assyria-3"],["🧭 시대 지도로 보기: 분열 왕국 시대","bible-map-eras.html#divided"]],
+  31:[["🧭 시대 지도로 보기: 포로 시대","bible-map-eras.html#exile"]],
+  32:[["⛓ 앗수르의 수도 니느웨 (포로 경로 지도)","bible-map-exile-return.html#assyria-6"],["🧭 시대 지도로 보기: 분열 왕국 시대","bible-map-eras.html#divided"]],
+  33:[["⛓ 사마리아 함락과 앗수르 포로","bible-map-exile-return.html#assyria-3"],["🧭 시대 지도로 보기: 분열 왕국 시대","bible-map-eras.html#divided"]],
+  34:[["⛓ 앗수르의 수도 니느웨 (포로 경로 지도)","bible-map-exile-return.html#assyria-6"],["🧭 시대 지도로 보기: 포로 시대","bible-map-eras.html#exile"]],
+  35:[["⛓ 갈그미스 전투와 바벨론의 부상","bible-map-exile-return.html#babylon-1"],["🧭 시대 지도로 보기: 포로 시대","bible-map-eras.html#exile"]],
+  36:[["🧭 시대 지도로 보기: 분열 왕국 시대","bible-map-eras.html#divided"]],
+  37:[["🏠 1차 귀환 · 성전 재건 (학개의 격려)","bible-map-exile-return.html#return1-6"],["🧭 시대 지도로 보기: 귀환 시대","bible-map-eras.html#return"]],
+  38:[["🏠 1차 귀환 · 성전 재건 (스가랴의 격려)","bible-map-exile-return.html#return1-6"],["🧭 시대 지도로 보기: 귀환 시대","bible-map-eras.html#return"]],
+  39:[["🏠 3차 귀환 · 느헤미야의 2차 개혁","bible-map-exile-return.html#return3-7"],["🧭 시대 지도로 보기: 귀환 시대","bible-map-eras.html#return"]],
+  40:[["🧭 시대 지도로 보기: 예수 시대","bible-map-eras.html#jesus"]],
+  41:[["🧭 시대 지도로 보기: 예수 시대","bible-map-eras.html#jesus"]],
+  42:[["🧭 시대 지도로 보기: 예수 시대","bible-map-eras.html#jesus"]],
+  43:[["🧭 시대 지도로 보기: 예수 시대","bible-map-eras.html#jesus"]],
+  44:[["🧭 시대 지도로 보기: 초대 교회 시대","bible-map-eras.html#church"]],
+  45:[["🧭 시대 지도로 보기: 초대 교회 시대","bible-map-eras.html#church"]],
+  46:[["🧭 시대 지도로 보기: 초대 교회 시대","bible-map-eras.html#church"]],
+  47:[["🧭 시대 지도로 보기: 초대 교회 시대","bible-map-eras.html#church"]],
+  48:[["🧭 시대 지도로 보기: 초대 교회 시대","bible-map-eras.html#church"]],
+  49:[["🧭 시대 지도로 보기: 초대 교회 시대","bible-map-eras.html#church"]],
+  50:[["🧭 시대 지도로 보기: 초대 교회 시대","bible-map-eras.html#church"]],
+  51:[["🧭 시대 지도로 보기: 초대 교회 시대","bible-map-eras.html#church"]],
+  52:[["🧭 시대 지도로 보기: 초대 교회 시대","bible-map-eras.html#church"]],
+  53:[["🧭 시대 지도로 보기: 초대 교회 시대","bible-map-eras.html#church"]],
+  54:[["🧭 시대 지도로 보기: 초대 교회 시대","bible-map-eras.html#church"]],
+  55:[["🧭 시대 지도로 보기: 초대 교회 시대","bible-map-eras.html#church"]],
+  56:[["🧭 시대 지도로 보기: 초대 교회 시대","bible-map-eras.html#church"]],
+  57:[["🧭 시대 지도로 보기: 초대 교회 시대","bible-map-eras.html#church"]],
+  58:[["🧭 시대 지도로 보기: 초대 교회 시대","bible-map-eras.html#church"]],
+  59:[["🧭 시대 지도로 보기: 초대 교회 시대","bible-map-eras.html#church"]],
+  60:[["🧭 시대 지도로 보기: 초대 교회 시대","bible-map-eras.html#church"]],
+  61:[["🧭 시대 지도로 보기: 초대 교회 시대","bible-map-eras.html#church"]],
+  62:[["🧭 시대 지도로 보기: 초대 교회 시대","bible-map-eras.html#church"]],
+  63:[["🧭 시대 지도로 보기: 초대 교회 시대","bible-map-eras.html#church"]],
+  64:[["🧭 시대 지도로 보기: 초대 교회 시대","bible-map-eras.html#church"]],
+  65:[["🧭 시대 지도로 보기: 초대 교회 시대","bible-map-eras.html#church"]],
+  66:[["🧭 시대 지도로 보기: 초대 교회 시대","bible-map-eras.html#church"]]
+};
+function bookLinks(b){
+  const seen=new Set((b.links||[]).map(l=>l[1]));
+  const extra=(MAP_LINKS[b.n]||[]).filter(l=>!seen.has(l[1]));
+  const all=(b.links||[]).concat(extra);
+  return all.length?all:null;
+}
 function renderGrid(){
     const grid = document.getElementById("grid");
   const noResult = document.getElementById("noResult");
@@ -1395,7 +1471,7 @@ function renderGrid(){
             ${b.route ? `<div class="section-label">이동경로</div><div class="route-map" onclick="openMapModal(this)">${renderRouteMapSVG(b.route)}</div>` : ""}
             ${b.route ? `<div class="section-label">이동경로 (현재 지도 기준)</div><div class="route-map" onclick="openMapModal(this)">${renderRealMapSVG(b.route)}</div>` : ""}
             ${b.note ? `<div class="note">※ ${b.note}</div>` : ""}
-            ${b.links ? `<div class="section-label">더 깊이 보기</div><div class="deepdive-links">${b.links.map(l=>`<a class="deepdive-link" href="${escapeAttr(l[1])}" target="_blank" rel="noopener">${escapeHtml(l[0])}</a>`).join("")}</div>` : ""}
+            ${bookLinks(b) ? `<div class="section-label">더 깊이 보기</div><div class="deepdive-links">${bookLinks(b).map(l=>`<a class="deepdive-link" href="${escapeAttr(l[1])}" target="_blank" rel="noopener">${escapeHtml(l[0])}</a>`).join("")}</div>` : ""}
     `;
     grid.appendChild(card);
 });

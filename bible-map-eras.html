@@ -34,6 +34,7 @@ body{font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif
 .fab{position:absolute;right:12px;top:12px;z-index:600;display:flex;flex-direction:column;gap:8px}
 .fab button{width:44px;height:44px;border-radius:12px;border:0;background:var(--chip);color:var(--chip-ink);font-size:1.35rem;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.25);display:grid;place-items:center}
 .fab button.toggle{font-size:.68rem;font-weight:800;line-height:1.1}
+.fab button[hidden]{display:none}
 .fab button.toggle.off{background:#fff;color:var(--sub);border:1px solid var(--line)}
 
 /* 시대 타임라인 (좌측) */
@@ -90,6 +91,15 @@ body{font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif
 .pin{width:13px;height:13px;border-radius:50%;background:var(--place);border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.4)}
 .pin.sm{width:10px;height:10px}
 .pin.q{background:#fff;border:2.5px solid #b08a2e}
+/* 수도 이동 번호 · 전쟁 지점 */
+.cap-step{width:20px;height:20px;border-radius:50%;background:#2b5d9c;color:#fff;font-size:11px;font-weight:900;display:grid;place-items:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);cursor:pointer}
+.battle{width:22px;height:22px;border-radius:50%;background:#7a1f1f;color:#fff;font-size:12px;display:grid;place-items:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);cursor:pointer}
+.battle.q{background:#a5533f}
+.hide-battle .battle{display:none}
+.hide-minor .battle{width:16px;height:16px;font-size:9px;border-width:1.5px}
+.hide-minor .cap-step{width:16px;height:16px;font-size:9px}
+.ec-links a.sub{background:#fff;color:#2b5d9c;border:1px solid #c9d6ea}
+.pp .yr{display:inline-block;font-size:.72rem;font-weight:800;color:#7a1f1f;background:#f6e3df;border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:1px}
 .leaflet-control-scale-line{border-color:#555;border-top:0;background:rgba(255,255,255,.7);font-size:11px}
 
 @media (min-width:900px){
@@ -136,6 +146,7 @@ body{font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif
       <button id="zout" aria-label="축소">−</button>
       <button id="zfit" aria-label="시대 범위로 돌아가기" title="시대 범위로">⤢</button>
       <button id="powerBtn" class="toggle" aria-pressed="true" title="세력도 켜기/끄기">세력도</button>
+      <button id="battleBtn" class="toggle" aria-pressed="true" title="전쟁 지점 켜기/끄기" hidden>⚔<br>전쟁</button>
     </div>
     <section class="era-card" id="eraCard">
       <div class="ec-head" id="ecHead"><span class="pill" id="ecPill"></span><span class="ttl" id="ecTtl"></span><span class="chev" id="ecChev">접기 ▾</span></div>
@@ -356,6 +367,27 @@ const ERAS=[
   ["아나돗",31.81,35.26,"minor","아나타 부근","선지자 예레미야의 고향.","렘 1:1"],
   ["브엘세바",31.245,34.84,"minor","텔 셰바","엘리야가 이세벨을 피해 도망간 남쪽 끝.","왕상 19:3"],
   ["에시온게벨",29.55,34.97,"minor","아카바 부근","여호사밧의 배가 파선한 항구.","왕상 22:48"]
+ ],
+ /* 북이스라엘 수도 이동: [지명, 위도, 경도, 설명, 본문] */
+ capitals:[
+  ["세겜",32.213,35.281,"여로보암 1세가 세겜을 건축하고 첫 수도로 삼았어요 (주전 930년경). 요단 동편 부느엘도 건축했어요.","왕상 12:25"],
+  ["디르사",32.283,35.352,"여로보암 때 왕궁이 디르사로 옮겨졌고, 바아사부터 시므리까지 약 50년간 수도였어요. 시므리는 왕궁에 불을 지르고 죽었어요.","왕상 14:17, 15:33, 16:18"],
+  ["사마리아",32.276,35.197,"오므리가 세멜에게서 은 두 달란트로 산을 사서 새 수도를 건축했어요 (주전 880년경). 주전 722년 멸망까지 북이스라엘의 수도.","왕상 16:23-24"]
+ ],
+ /* 전쟁 지점: [이름, 위도, 경도, 연대, 설명, 본문, 위치추정?] */
+ battles:[
+  ["스마라임 산 전투",31.95,35.29,"주전 913년경","유다 왕 아비야가 여로보암의 두 배나 되는 군대와 복병을 물리쳤어요.","대하 13:3-18",1],
+  ["마레사 전투",31.59,34.9,"주전 900년경","아사가 기도하고 나가 구스 사람 세라의 대군을 물리쳤어요.","대하 14:9-15"],
+  ["사마리아 포위",32.276,35.197,"주전 9세기~722년","아람 벤하닷이 두 번 에워쌌고(큰 기근), 마침내 앗수르가 3년 포위 끝에 함락시켰어요.","왕상 20:1-21, 왕하 6:24-7:20, 17:5-6"],
+  ["아벡 전투",32.78,35.67,"주전 855년경","아합이 아람 군대 10만을 무찔렀지만 벤하닷을 살려 보내 책망을 받았어요.","왕상 20:26-43",1],
+  ["라못 길르앗 전투",32.55,35.95,"주전 853년","아합이 변장하고 싸웠지만 무심코 쏜 화살에 맞아 전사했어요. 미가야의 예언대로.","왕상 22:29-37",1],
+  ["길하레셋 원정",31.18,35.7,"주전 850년경","이스라엘·유다·에돔 연합군이 모압 왕 메사를 쳤어요. 엘리사의 말대로 골짜기에 물이 가득했어요.","왕하 3:4-27"],
+  ["브라가 골짜기",31.66,35.17,"주전 850년경","여호사밧이 찬양대를 앞세우자 모압·암몬·세일 연합군이 서로 쳐 죽였어요.","대하 20:20-26",1],
+  ["소금 골짜기",30.95,35.38,"주전 790년경","아마샤가 에돔 사람 1만 명을 죽이고 셀라를 점령했어요.","왕하 14:7",1],
+  ["벧세메스 전투",31.75,34.99,"주전 790년경","교만해진 아마샤가 이스라엘 요아스에게 패해 사로잡히고, 예루살렘 성벽이 헐렸어요.","왕하 14:8-14"],
+  ["라기스 포위",31.565,34.849,"주전 701년","앗수르 산헤립이 라기스를 함락하고 여기서 히스기야에게 사신을 보냈어요.","왕하 18:13-17"],
+  ["예루살렘 포위",31.778,35.235,"주전 701년","히스기야와 이사야가 기도하자 여호와의 사자가 앗수르 진영 18만 5천을 쳤어요.","왕하 19:32-36"],
+  ["므깃도 전투",32.585,35.185,"주전 609년","요시야가 애굽 왕 느고를 막다가 므깃도에서 활에 맞아 전사했어요.","왕하 23:29, 대하 35:20-24"]
  ]},
 
 {id:"exile",name:"포로",books:"왕하 후반·렘·겔·단",years:"주전 722~539년",
@@ -495,7 +527,8 @@ const ERAS=[
 /* 지명 → 지명 사전(bible-map-places.html) id. 지명을 누르면 팝업에 '지명 사전' 링크가 나와요 */
 const DICT={"가나":"cana","가버나움":"capernaum","가이사랴":"caesarea","가이사랴 빌립보":"caesarea-philippi","갈멜 산":"carmel","고린도":"corinth","고센":"goshen","나사렛":"nazareth","나인":"nain","느보 산":"nebo","니느웨":"nineveh","다메섹":"damascus","다볼 산":"tabor","다소":"tarsus","단":"dan","데살로니가":"thessalonica","두로":"tyre","로마":"rome","멜리데":"malta","므깃도":"megiddo","바벨":"babel","바벨론":"babylon","바보":"cyprus","밧모":"patmos","베다니":"bethany","베들레헴":"bethlehem","벧엘":"bethel","벳새다":"bethsaida","브엘세바":"beersheba","빌립보":"philippi","사마리아":"samaria","세겜":"shechem","수가":"sychar","수산":"susa","시내 산":"sinai","시돈":"sidon","실로":"shiloh","아덴":"athens","아라랏 산":"ararat","안디옥":"antioch","에베소":"ephesus","엠마오":"emmaus","여리고":"jericho","예루살렘":"jerusalem","요단강 세례터":"jordan","욥바":"joppa","우르":"ur","하란":"haran","헤브론":"hebron","헤브론 (마므레)":"hebron","홍해를 건넌 곳":"red-sea"};
 /* 시대 카드에 붙는 동선 지도 링크 */
-const ROUTE_LINKS={jesus:[["🧭 예수님의 공생애 동선 따라가기 ›","bible-map-jesus-route.html"]],church:[["⛵ 바울의 전도여행 동선 따라가기 ›","bible-map-paul-journeys.html"]]};
+const _ROUTE_EXILE=[["⛓ 앗수르 포로 경로 따라가기 ›","bible-map-exile-return.html#assyria"],["⛓ 바벨론 포로 경로 따라가기 ›","bible-map-exile-return.html#babylon"]];
+const ROUTE_LINKS={divided:[["⛓ 북이스라엘 멸망과 앗수르 포로 경로 ›","bible-map-exile-return.html#assyria"]],exile:_ROUTE_EXILE,"return":[["🏠 1차 귀환 · 스룹바벨 ›","bible-map-exile-return.html#return1"],["🏠 2차 귀환 · 에스라 ›","bible-map-exile-return.html#return2"],["🏠 3차 귀환 · 느헤미야 ›","bible-map-exile-return.html#return3"]],jesus:[["🧭 예수님의 공생애 동선 따라가기 ›","bible-map-jesus-route.html"]],church:[["⛵ 바울의 전도여행 동선 따라가기 ›","bible-map-paul-journeys.html"]]};
 
 /* ────────────── 지도 ────────────── */
 const map=L.map("map",{zoomControl:false,worldCopyJump:false,minZoom:4,maxZoom:12,zoomSnap:.25});
@@ -508,7 +541,8 @@ L.control.scale({metric:true,imperial:false,position:"topleft",maxWidth:140}).ad
 const powerLayer=L.layerGroup().addTo(map);
 const labelLayer=L.layerGroup().addTo(map);
 const placeLayer=L.layerGroup().addTo(map);
-let cur=0, baseZoom=6, powerOn=true;
+const eventLayer=L.layerGroup().addTo(map);
+let cur=0, baseZoom=6, powerOn=true, battleOn=true;
 const hidden=new Set();
 
 function pinIcon(kind){
@@ -521,7 +555,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 
 function drawEra(i,animate){
   const e=ERAS[i]; cur=i; hidden.clear();
-  powerLayer.clearLayers(); labelLayer.clearLayers(); placeLayer.clearLayers();
+  powerLayer.clearLayers(); labelLayer.clearLayers(); placeLayer.clearLayers(); eventLayer.clearLayers();
 
   e.regions.forEach((r,ri)=>{
     const poly=L.polygon(r.p,{color:r.c,weight:2,dashArray:"7 6",fillColor:r.c,fillOpacity:.16,smoothFactor:1.5});
@@ -542,6 +576,24 @@ function drawEra(i,animate){
     placeLayer.addLayer(m);
   });
 
+  // 수도 이동: 점선 + 번호 배지 (지명 핀의 왼쪽 위)
+  if(e.capitals){
+    eventLayer.addLayer(L.polyline(e.capitals.map(c=>[c[1],c[2]]),{color:"#2b5d9c",weight:2.5,dashArray:"2 6",lineCap:"round",opacity:.9,interactive:false}));
+    e.capitals.forEach((c,k)=>{
+      const m=L.marker([c[1],c[2]],{zIndexOffset:2000,title:`수도 ${k+1}. ${c[0]}`,icon:L.divIcon({className:"",html:`<div class="cap-step">${k+1}</div>`,iconSize:[20,20],iconAnchor:[24,22]})});
+      m.bindPopup(`<div class="pp"><h4>🏛 북이스라엘 수도 ${k+1}. ${esc(c[0])}</h4><div class="m">${e.capitals.map(x=>esc(x[0])).join(" → ")}</div>${esc(c[3])}<div class="v">📖 ${esc(c[4])}</div></div>`,{maxWidth:250});
+      eventLayer.addLayer(m);
+    });
+  }
+  // 전쟁 지점: ⚔ 배지 (지명 핀의 오른쪽 위)
+  (e.battles||[]).forEach(b=>{
+    const [n,lat,lng,yr,note,ref,q]=b;
+    const m=L.marker([lat,lng],{zIndexOffset:1500,title:n,icon:L.divIcon({className:"",html:`<div class="battle${q?" q":""}">⚔</div>`,iconSize:[22,22],iconAnchor:[-3,24]})});
+    m.bindPopup(`<div class="pp"><h4>⚔ ${esc(n)}<span class="yr">${esc(yr)}</span></h4>${q?'<div class="m">위치 추정</div>':""}${esc(note)}<div class="v">📖 ${esc(ref)}</div></div>`,{maxWidth:250});
+    eventLayer.addLayer(m);
+  });
+  const bb=document.getElementById("battleBtn"); bb.hidden=!(e.battles&&e.battles.length);
+
   // 제목·카드
   document.getElementById("eraTitle").innerHTML=`<b>${esc(e.name)}</b> · ${esc(e.title)}`;
   document.getElementById("eraMeta").textContent=`${e.years} · ${e.books}`;
@@ -549,7 +601,18 @@ function drawEra(i,animate){
   document.getElementById("ecTtl").textContent=e.years;
   document.getElementById("ecText").textContent=e.summary;
   const rl=ROUTE_LINKS[e.id]||[], el=document.getElementById("ecLinks");
-  el.innerHTML=rl.map(([t,h])=>`<a href="${h}">${esc(t)}</a>`).join(""); el.hidden=!rl.length;
+  el.innerHTML=rl.map(([t,h])=>`<a href="${h}">${esc(t)}</a>`).join("")
+    +(e.capitals?`<a href="#" class="sub" data-act="cap">🏛 수도 이동 ${e.capitals.map(c=>esc(c[0])).join("→")}</a>`:"")
+    +(e.battles?`<a href="#" class="sub" data-act="battle">⚔ 전쟁 지점 ${e.battles.length}곳</a>`:"");
+  el.hidden=!el.innerHTML;
+  el.querySelectorAll("a[data-act]").forEach(a=>a.onclick=ev=>{ev.preventDefault();
+    const pad=fitPadding();
+    if(a.dataset.act==="cap"){
+      map.flyToBounds(e.capitals.map(c=>[c[1],c[2]]),{paddingTopLeft:[pad[0][0]+60,90],paddingBottomRight:[pad[1][0]+60,pad[1][1]+60],maxZoom:11,duration:.9});
+    }else{
+      battleOn=true; syncBattle();
+      map.flyToBounds(e.battles.map(b=>[b[1],b[2]]),{paddingTopLeft:[pad[0][0]+20,40],paddingBottomRight:[pad[1][0]+30,pad[1][1]+20],duration:.9});
+    }});
   const lg=document.getElementById("ecLegend"); lg.innerHTML="";
   e.regions.forEach((r,ri)=>{
     const s=document.createElement("span"); s.style.color=r.c; s.innerHTML=`<i></i><b style="color:var(--ink);font-weight:600">${esc(r.n)}</b>`;
@@ -616,6 +679,9 @@ const pb=document.getElementById("powerBtn");
 pb.onclick=()=>{powerOn=!powerOn; powerOn?map.addLayer(powerLayer):map.removeLayer(powerLayer);
   pb.classList.toggle("off",!powerOn); pb.setAttribute("aria-pressed",String(powerOn));
   document.getElementById("ecLegend").style.display=powerOn?"":"none";};
+const bBtn=document.getElementById("battleBtn");
+function syncBattle(){map.getContainer().classList.toggle("hide-battle",!battleOn);bBtn.classList.toggle("off",!battleOn);bBtn.setAttribute("aria-pressed",String(battleOn));}
+bBtn.onclick=()=>{battleOn=!battleOn;syncBattle();};
 const card=document.getElementById("eraCard");
 document.getElementById("ecHead").onclick=()=>{card.classList.toggle("collapsed");document.getElementById("ecChev").textContent=card.classList.contains("collapsed")?"펼치기 ▴":"접기 ▾"};
 if(window.innerWidth<520){card.classList.add("collapsed");document.getElementById("ecChev").textContent="펼치기 ▴";}
