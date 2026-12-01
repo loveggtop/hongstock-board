@@ -156,6 +156,7 @@ body{font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif
       <p class="verse" id="cVerse"></p>
       <p class="extra" id="cExtra"></p>
       <a class="dict" id="cDict" hidden>📖 지명 사전에서 자세히 보기 ›</a>
+      <a class="dict" id="cGuide" hidden style="margin-left:12px">✨ 해설·사진 ›</a>
       <div class="nav" id="cNav">
         <button id="prev" aria-label="이전 지점">‹</button>
         <button id="play" class="play" aria-label="자동 재생">▶ 재생</button>
@@ -430,6 +431,7 @@ function go(jIdx,i,opt={}){
   $("cVerse").innerHTML=`<span class="ref">${esc(s.ref)}</span>— ${esc(s.summary)}`;
   $("cExtra").textContent=s.extra||""; $("cExtra").hidden=!s.extra;
   const d=$("cDict"); d.hidden=!s.dict; if(s.dict) d.href="bible-map-places.html#place="+s.dict;
+  {const g=$("cGuide"); g.hidden=!s.dict; if(s.dict) g.href="bible-map-places.html#place="+s.dict+"&show=all";}
   $("card").hidden=false;
   paint();
   if(changed&&!opt.noPan) fitJourney();
