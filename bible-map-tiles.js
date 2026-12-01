@@ -1,7 +1,7 @@
 /* 지도로 보는 바이블 — 공통 배경 지도 (API 키 불필요)
  * 밝은 모드: Esri World Physical Map(고지도 느낌의 지형 채색, 라벨 없음).
- *   원본 타일은 8레벨까지만 있으므로 그보다 확대하면 업스케일하고,
- *   Esri World Hillshade(13레벨까지)를 multiply 로 겹쳐 지형 윤곽을 선명하게 유지한다.
+ *   원본 타일은 8레벨까지만 있으므로 그보다 확대하면 업스케일된 색 타일을 살짝 흐리게(blur) 해
+ *   깍두기 현상을 없애고, Esri World Hillshade(13레벨까지)를 multiply 로 겹쳐 지형 윤곽을 선명하게 유지한다.
  * 어두운 모드: Esri World Dark Gray Base.
  * 사용: const base = BibleMapTiles.add(map, {dark:false});  base.setDark(true);
  */
@@ -19,10 +19,19 @@
       p.style.mixBlendMode = "multiply";
       p.style.pointerEvents = "none";
     }
+    var phys = tile("World_Physical_Map", { maxNativeZoom: 8, attribution: o.attribution === false ? "" : ATTR });
     var light = L.layerGroup([
-      tile("World_Physical_Map", { maxNativeZoom: 8, attribution: o.attribution === false ? "" : ATTR }),
-      tile("Elevation/World_Hillshade", { maxNativeZoom: 13, minZoom: 9, opacity: 0.35, pane: "bmHill" })
+      phys,
+      tile("Elevation/World_Hillshade", { maxNativeZoom: 13, minZoom: 9, opacity: 0.5, pane: "bmHill" })
     ]);
+    function soften() {
+      var c = phys.getContainer && phys.getContainer();
+      if (!c) return;
+      var z = map.getZoom();
+      c.style.filter = z > 8 ? "blur(" + Math.min(4, (z - 8) * 1.6).toFixed(1) + "px)" : "";
+    }
+    phys.on("add", soften);
+    map.on("zoomend", soften);
     var dark = L.layerGroup([
       tile("Canvas/World_Dark_Gray_Base", { maxNativeZoom: 16, attribution: o.attribution === false ? "" : ATTR })
     ]);
