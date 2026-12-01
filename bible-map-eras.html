@@ -534,6 +534,7 @@ const ROUTE_LINKS={divided:[["⛓ 북이스라엘 멸망과 앗수르 포로 경
 /* ────────────── 지도 ────────────── */
 const map=L.map("map",{zoomControl:false,worldCopyJump:false,minZoom:4,maxZoom:12,zoomSnap:.25});
 BibleMapTiles.add(map);
+BibleMapTiles.declutter(map,[".leaflet-tooltip.pl.cap",".leaflet-tooltip.pl:not(.minor)",".rlabel",".wlabel",".leaflet-tooltip.pl.minor",".tlabel"]);
 L.control.scale({metric:true,imperial:false,position:"topleft",maxWidth:140}).addTo(map);
 
 const powerLayer=L.layerGroup().addTo(map);

@@ -4,6 +4,10 @@
  *   깍두기 현상을 없애고, Esri World Hillshade(13레벨까지)를 multiply 로 겹쳐 지형 윤곽을 선명하게 유지한다.
  * 어두운 모드: Esri World Dark Gray Base.
  * 사용: const base = BibleMapTiles.add(map, {dark:false});  base.setDark(true);
+ *
+ * 라벨 겹침 정리: BibleMapTiles.declutter(map, [선택자, ...])
+ *   앞의 선택자일수록 우선순위가 높다. 이미 그려진 라벨과 겹치는 라벨은 숨기고,
+ *   확대해서 자리가 생기면 다시 보인다.
  */
 (function () {
   var ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services/";
@@ -49,5 +53,31 @@
     };
     return api.setDark(!!o.dark);
   }
-  window.BibleMapTiles = { add: add, attribution: ATTR };
+  function declutter(map, sels) {
+    var raf = 0;
+    function overlap(a, b) {
+      return a.left < b.right + 2 && a.right > b.left - 2 && a.top < b.bottom + 1 && a.bottom > b.top - 1;
+    }
+    function run() {
+      raf = 0;
+      var c = map.getContainer(), placed = [], seen = new Set();
+      sels.forEach(function (sel) {
+        c.querySelectorAll(sel).forEach(function (el) {
+          if (seen.has(el)) return;
+          seen.add(el);
+          el.style.visibility = "";
+          var r = el.getBoundingClientRect();
+          if (!r.width || !r.height) return;
+          if (placed.some(function (p) { return overlap(r, p); })) el.style.visibility = "hidden";
+          else placed.push(r);
+        });
+      });
+    }
+    function refresh() { if (!raf) raf = requestAnimationFrame(run); }
+    map.on("zoomend moveend viewreset resize layeradd layerremove", refresh);
+    document.addEventListener("click", function () { setTimeout(refresh, 60); });
+    refresh();
+    return { refresh: refresh };
+  }
+  window.BibleMapTiles = { add: add, declutter: declutter, attribution: ATTR };
 })();
