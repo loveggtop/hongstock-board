@@ -156,6 +156,7 @@ body{font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="bible-map-tiles.js"></script>
 <script>
 /* ──────────────────────────────────────────────
    시대 데이터
@@ -532,10 +533,8 @@ const ROUTE_LINKS={divided:[["⛓ 북이스라엘 멸망과 앗수르 포로 경
 
 /* ────────────── 지도 ────────────── */
 const map=L.map("map",{zoomControl:false,worldCopyJump:false,minZoom:4,maxZoom:12,zoomSnap:.25});
-L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager_nolabels/{z}/{x}/{y}{r}.png",{
-  subdomains:"abcd",maxZoom:19,
-  attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
-}).addTo(map);
+BibleMapTiles.add(map);
+BibleMapTiles.declutter(map,[".leaflet-tooltip.pl.cap",".leaflet-tooltip.pl:not(.minor)",".rlabel",".wlabel",".leaflet-tooltip.pl.minor",".tlabel"]);
 L.control.scale({metric:true,imperial:false,position:"topleft",maxWidth:140}).addTo(map);
 
 const powerLayer=L.layerGroup().addTo(map);
