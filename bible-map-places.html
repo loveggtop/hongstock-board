@@ -231,6 +231,7 @@ mark{background:rgba(201,162,75,.35);color:inherit;border-radius:3px;padding:0 1
         <div class="dt-body" id="dBody"></div>
         <div class="sec"><h3>성경 구절</h3><ul class="verses" id="dVerses"></ul></div>
         <div class="sec"><h3>연관 키워드</h3><div class="kw" id="dKw"></div></div>
+        <div class="sec" id="dRouteSec"><h3>동선 지도에서 보기</h3><div class="eras" id="dRoutes"></div></div>
         <div class="sec" id="dErasSec"><h3>시대별 지도에서 보기</h3><div class="eras" id="dEras"></div></div>
         <p class="note">위치는 학습용으로 표시한 대략적 지점입니다. ‘위치 추정’ 표시가 있는 곳은 학자마다 의견이 갈립니다.</p>
       </div>
@@ -285,6 +286,8 @@ mark{background:rgba(201,162,75,.35);color:inherit;border-radius:3px;padding:0 1
    ══════════════════════════════════════════════ */
 const CATS={town:["성읍·마을","📍"],city:["도시","🏛"],mount:["산","⛰"],water:["강·바다","🌊"],region:["지역·나라","🗺"],island:["섬","🏝"]};
 const ERA_NAMES={creation:"태초",patriarchs:"족장",exodus:"출애굽",judges:"사사",united:"통일",divided:"분열",exile:"포로",return:"귀환",jesus:"예수",church:"교회"};
+/* 동선 지도(예수 공생애·바울 전도여행)에서 이 지명이 나오는 지점 */
+const ROUTE_LINKS={"nazareth":[["예수 공생애 1번","bible-map-jesus-route.html#stop-1"]],"jordan":[["예수 공생애 2번","bible-map-jesus-route.html#stop-2"]],"cana":[["예수 공생애 4번","bible-map-jesus-route.html#stop-4"]],"sychar":[["예수 공생애 5번","bible-map-jesus-route.html#stop-5"]],"capernaum":[["예수 공생애 6번","bible-map-jesus-route.html#stop-6"]],"bethsaida":[["예수 공생애 7번","bible-map-jesus-route.html#stop-7"]],"caesarea-philippi":[["예수 공생애 8번","bible-map-jesus-route.html#stop-8"]],"tabor":[["예수 공생애 9번","bible-map-jesus-route.html#stop-9"]],"jericho":[["예수 공생애 10번","bible-map-jesus-route.html#stop-10"]],"bethany":[["예수 공생애 11번","bible-map-jesus-route.html#stop-11"]],"jerusalem":[["예수 공생애 12번","bible-map-jesus-route.html#stop-12"],["바울 2차 13번","bible-map-paul-journeys.html#j2-13"],["바울 3차 10번","bible-map-paul-journeys.html#j3-10"],["바울 로마행 1번","bible-map-paul-journeys.html#j4-1"]],"antioch":[["바울 1차 1번","bible-map-paul-journeys.html#j1-1"],["바울 2차 1번","bible-map-paul-journeys.html#j2-1"],["바울 3차 1번","bible-map-paul-journeys.html#j3-1"]],"cyprus":[["바울 1차 3번","bible-map-paul-journeys.html#j1-3"]],"philippi":[["바울 2차 6번","bible-map-paul-journeys.html#j2-6"],["바울 3차 3번","bible-map-paul-journeys.html#j3-3"]],"thessalonica":[["바울 2차 7번","bible-map-paul-journeys.html#j2-7"]],"athens":[["바울 2차 9번","bible-map-paul-journeys.html#j2-9"]],"corinth":[["바울 2차 10번","bible-map-paul-journeys.html#j2-10"],["바울 3차 4번","bible-map-paul-journeys.html#j3-4"]],"ephesus":[["바울 2차 11번","bible-map-paul-journeys.html#j2-11"],["바울 3차 2번","bible-map-paul-journeys.html#j3-2"]],"caesarea":[["바울 2차 12번","bible-map-paul-journeys.html#j2-12"],["바울 3차 9번","bible-map-paul-journeys.html#j3-9"],["바울 로마행 2번","bible-map-paul-journeys.html#j4-2"]],"tyre":[["바울 3차 8번","bible-map-paul-journeys.html#j3-8"]],"sidon":[["바울 로마행 3번","bible-map-paul-journeys.html#j4-3"]],"malta":[["바울 로마행 6번","bible-map-paul-journeys.html#j4-6"]],"rome":[["바울 로마행 10번","bible-map-paul-journeys.html#j4-10"]]};
 const ERA_LINKABLE=new Set(Object.keys(ERA_NAMES)); // bible-map-eras.html 의 시대 id와 동일
 
 const PLACES=[
@@ -722,6 +725,8 @@ function renderDetail(id,keepScroll){
   $("#dVerses").innerHTML=p.verses.map(v=>`<li><b>📖 ${esc(v[0])}</b>${esc(v[1])}</li>`).join("");
   $("#dKw").innerHTML=p.rel.filter(r=>byId[r]).map(r=>`<button data-id="${r}"><i>📍</i>${esc(byId[r].ko)}</button>`).join("")+p.tags.map(t=>`<span class="tag"># ${esc(t)}</span>`).join("");
   const links=p.era.map(e=>ERA_LINKABLE.has(e)?`<a href="bible-map-eras.html#${e}">${esc(ERA_NAMES[e])} 시대 ›</a>`:`<a href="bible-map-eras.html" title="시대별 세력도에서 보기">${esc(ERA_NAMES[e])} 시대 ›</a>`);
+  const rl=ROUTE_LINKS[p.id]||[];
+  $("#dRoutes").innerHTML=rl.map(([t,h])=>`<a href="${h}">${esc(t)} ›</a>`).join(""); $("#dRouteSec").style.display=rl.length?"":"none";
   $("#dEras").innerHTML=links.join(""); $("#dErasSec").style.display=links.length?"":"none";
   if(!keepScroll)$("#detailScroll").scrollTop=0;
   $("#dBack span").textContent=lastFrom==="map"?"지도":"목록";
