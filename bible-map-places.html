@@ -299,6 +299,7 @@ mark{background:rgba(201,162,75,.35);color:inherit;border-radius:3px;padding:0 1
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script src="bible-map-place-guides.js"></script>
+<script src="bible-map-tiles.js"></script>
 <script>
 /* ══════════════════════════════════════════════
    지명 데이터
@@ -646,12 +647,10 @@ $("#sheetX").onclick=()=>openSheet(false);
 document.addEventListener("keydown",e=>{if(e.key==="Escape")openSheet(false)});
 
 /* ══════════ 타일 ══════════ */
-const ATTR='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>';
-const tileUrl=()=>`https://{s}.basemaps.cartocdn.com/${settings.dark?"dark_nolabels":"rastertiles/voyager_nolabels"}/{z}/{x}/{y}{r}.png`;
 let bigMap=null,miniMap=null,bigTiles=null,miniTiles=null,powerLayer=null,miniPower=null;
 function setTiles(){
-  if(bigTiles)bigTiles.setUrl(tileUrl());
-  if(miniTiles)miniTiles.setUrl(tileUrl());
+  if(bigTiles)bigTiles.setDark(settings.dark);
+  if(miniTiles)miniTiles.setDark(settings.dark);
 }
 function buildPower(){
   const g=L.layerGroup();
@@ -817,7 +816,8 @@ $("#dShare").onclick=()=>copy(location.href.split("#")[0]+"#place="+cur,"링크�
 
 function initMini(){
   miniMap=L.map("miniMap",{zoomControl:false,attributionControl:false,scrollWheelZoom:false,dragging:!L.Browser.mobile,tap:false,minZoom:3,maxZoom:13});
-  miniTiles=L.tileLayer(tileUrl(),{subdomains:"abcd",maxZoom:19}).addTo(miniMap);
+  miniTiles=BibleMapTiles.add(miniMap,{dark:settings.dark,attribution:false});
+  BibleMapTiles.declutter(miniMap,[".leaflet-tooltip.pl.sel",".leaflet-tooltip.pl",".rlabel"]);
   miniPower=buildPower(); if(settings.power)miniMap.addLayer(miniPower);
   miniMarkers=L.layerGroup().addTo(miniMap);
   // 모바일: 두 손가락으로만 이동 (페이지 스크롤 방해 방지)
@@ -843,7 +843,7 @@ function drawMini(p){
 let bigMarkers=null,bigSel=null;
 function initBig(){
   bigMap=L.map("bigMap",{zoomControl:false,minZoom:3,maxZoom:13,zoomSnap:.25,worldCopyJump:false});
-  bigTiles=L.tileLayer(tileUrl(),{subdomains:"abcd",maxZoom:19,attribution:ATTR}).addTo(bigMap);
+  bigTiles=BibleMapTiles.add(bigMap,{dark:settings.dark});
   L.control.scale({metric:true,imperial:false,position:"bottomleft",maxWidth:140}).addTo(bigMap);
   powerLayer=buildPower(); if(settings.power)bigMap.addLayer(powerLayer);
   bigMarkers=L.layerGroup().addTo(bigMap);

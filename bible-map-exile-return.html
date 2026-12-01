@@ -256,6 +256,7 @@ body{font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif
 </script>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="bible-map-tiles.js"></script>
 <script>
 (function(){
 const DATA=JSON.parse(document.getElementById("data").textContent);
@@ -266,10 +267,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 const map=L.map("map",{zoomControl:false,minZoom:4,maxZoom:12,zoomSnap:.25});
-L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager_nolabels/{z}/{x}/{y}{r}.png",{
-  subdomains:"abcd",maxZoom:19,
-  attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
-}).addTo(map);
+BibleMapTiles.add(map);
 L.control.scale({position:"topleft",metric:true,imperial:false,maxWidth:120}).addTo(map);
 
 DATA.regions.forEach(r=>L.marker([r.lat,r.lng],{interactive:false,keyboard:false,icon:L.divIcon({className:"region-label",iconSize:[120,22],iconAnchor:[60,11],
