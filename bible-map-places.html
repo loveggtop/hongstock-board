@@ -740,6 +740,7 @@ $("#dShare").onclick=()=>copy(location.href.split("#")[0]+"#place="+cur,"링크�
 function initMini(){
   miniMap=L.map("miniMap",{zoomControl:false,attributionControl:false,scrollWheelZoom:false,dragging:!L.Browser.mobile,tap:false,minZoom:3,maxZoom:13});
   miniTiles=BibleMapTiles.add(miniMap,{dark:settings.dark,attribution:false});
+  BibleMapTiles.declutter(miniMap,[".leaflet-tooltip.pl.sel",".leaflet-tooltip.pl",".rlabel"]);
   miniPower=buildPower(); if(settings.power)miniMap.addLayer(miniPower);
   miniMarkers=L.layerGroup().addTo(miniMap);
   // 모바일: 두 손가락으로만 이동 (페이지 스크롤 방해 방지)
