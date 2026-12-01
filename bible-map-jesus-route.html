@@ -141,6 +141,7 @@ body{font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif
       <p class="verse" id="cVerse"></p>
       <p class="extra" id="cExtra"></p>
       <a class="dict" id="cDict" hidden>📖 지명 사전에서 자세히 보기 ›</a>
+      <a class="dict" id="cGuide" hidden style="margin-left:12px">✨ 해설·사진 ›</a>
       <div class="nav" id="cNav">
         <button id="prev" aria-label="이전 지점">‹</button>
         <button id="play" class="play" aria-label="자동 재생">▶ 재생</button>
@@ -300,6 +301,7 @@ function fill(o){
   /* 지명 사전(bible-map-places.html) 연결: 동선 지점은 id가 사전 id와 같고, 기타 지명은 dict 필드 */
   const did=o.dict||(DICT_IDS.has(o.id)?o.id:null);
   $("cDict").hidden=!did; if(did) $("cDict").href="bible-map-places.html#place="+did;
+  {const g=$("cGuide"); g.hidden=!did; if(did) g.href="bible-map-places.html#place="+did+"&show=all";}
   $("card").hidden=false;
 }
 function go(i,opt={}){

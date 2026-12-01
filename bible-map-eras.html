@@ -572,7 +572,7 @@ function drawEra(i,animate){
     const [n,lat,lng,kind,modern,note,ref]=p;
     const m=L.marker([lat,lng],{icon:pinIcon(kind),title:n,riseOnHover:true,zIndexOffset:kind==="cap"?1000:kind==="minor"?0:500});
     m.bindTooltip(esc(n)+(kind==="q"?" ?":""),{permanent:true,direction:"bottom",offset:[0,kind==="cap"?10:5],className:"pl"+(kind==="cap"?" cap":kind==="minor"?" minor":"")});
-    m.bindPopup(`<div class="pp"><h4>${esc(n)}</h4><div class="m">현 ${esc(modern)}${kind==="q"?" · 위치 추정":""}</div>${esc(note)}${ref?`<div class="v">📖 ${esc(ref)}</div>`:""}${DICT[n]?`<a class="dl" href="bible-map-places.html#place=${DICT[n]}">지명 사전에서 자세히 보기 ›</a>`:""}</div>`,{maxWidth:240,autoPanPaddingTopLeft:L.point(document.querySelector('.timeline').offsetWidth+8,40),autoPanPaddingBottomRight:L.point(60,20)});
+    m.bindPopup(`<div class="pp"><h4>${esc(n)}</h4><div class="m">현 ${esc(modern)}${kind==="q"?" · 위치 추정":""}</div>${esc(note)}${ref?`<div class="v">📖 ${esc(ref)}</div>`:""}${DICT[n]?`<a class="dl" href="bible-map-places.html#place=${DICT[n]}">지명 사전에서 자세히 보기 ›</a><br><a class="dl" href="bible-map-places.html#place=${DICT[n]}&show=all">✨ 해설·사진 ›</a>`:""}</div>`,{maxWidth:240,autoPanPaddingTopLeft:L.point(document.querySelector('.timeline').offsetWidth+8,40),autoPanPaddingBottomRight:L.point(60,20)});
     placeLayer.addLayer(m);
   });
 

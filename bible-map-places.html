@@ -77,7 +77,7 @@ mark{background:rgba(201,162,75,.35);color:inherit;border-radius:3px;padding:0 1
 .dt-name h1{font-size:2.1rem;font-weight:900;letter-spacing:-1px}
 .dt-name .en{font-size:1.15rem;color:var(--sub);font-weight:500}
 .dt-meta{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
-.dt-cat{color:var(--green);font-weight:800;font-size:.95rem;display:inline-flex;align-items:center;gap:5px;flex:1;min-width:0}
+.dt-cat{color:var(--green);font-weight:800;font-size:.95rem;display:inline-flex;align-items:center;gap:5px;flex:1 0 auto;max-width:100%}
 .ibtn{border:1px solid var(--line);background:transparent;border-radius:999px;height:36px;padding:0 13px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:.84rem;color:var(--ink)}
 .ibtn.sq{width:36px;padding:0;justify-content:center;border:0}
 .dt-sum{color:var(--green);font-size:1.18rem;font-weight:700;line-height:1.5;margin:14px 0 16px}
@@ -87,6 +87,23 @@ mark{background:rgba(201,162,75,.35);color:inherit;border-radius:3px;padding:0 1
 .mini .bar{position:relative;z-index:500;display:flex;align-items:center;gap:8px;background:#2a2a2d;color:#ececec;padding:11px 14px;font-size:.86rem}
 .mini .bar .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mini .bar button{border:0;background:none;color:#7fb2ff;font-weight:800;cursor:pointer;font-size:.88rem;white-space:nowrap}
+@media (max-width:600px){.dt-cat{flex-basis:100%}.dt-meta #dCopy{margin-left:auto}}
+.ibtn.on{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.xpanel{margin:0 0 16px;border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden}
+.xpanel[hidden]{display:none}
+.photo .ph{position:relative;background:var(--line);aspect-ratio:16/10;display:grid;place-items:center;color:var(--sub);font-size:.86rem}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.photo .ph a.full{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.55);color:#fff;text-decoration:none;font-size:.74rem;padding:4px 9px;border-radius:999px}
+.photo figcaption{padding:9px 13px;font-size:.74rem;color:var(--sub);line-height:1.55;word-break:break-all}
+.photo figcaption a{color:inherit}
+.photo figcaption b{color:var(--ink);font-weight:700;word-break:keep-all}
+.guide{padding:15px 16px 6px}
+.guide .gh{display:flex;align-items:center;gap:8px;font-weight:800;font-size:.95rem;margin-bottom:10px}
+.guide .gh small{font-weight:500;color:var(--sub);font-size:.72rem;margin-left:auto}
+.guide section{margin-bottom:13px}
+.guide h4{font-size:.8rem;color:var(--accent);margin-bottom:4px}
+.guide p{font-size:.98rem;line-height:1.8;word-break:keep-all}
+.guide section.med p{background:var(--green-soft);border-radius:10px;padding:9px 12px}
 .dt-body{font-size:1.06rem;line-height:1.85;margin:18px 0 6px;word-break:keep-all}
 .dt-body p+p{margin-top:10px}
 .sec{margin-top:22px}
@@ -219,10 +236,14 @@ mark{background:rgba(201,162,75,.35);color:inherit;border-radius:3px;padding:0 1
         <div class="dt-name"><h1 id="dName"></h1><span class="en" id="dEn"></span></div>
         <div class="dt-meta">
           <span class="dt-cat" id="dCat"></span>
+          <button class="ibtn" id="dGuideBtn" aria-expanded="false" aria-controls="dGuide" title="미리 써 둔 해설 보기"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M10 2l1.8 4.7L16.5 8.5l-4.7 1.8L10 15l-1.8-4.7L3.5 8.5l4.7-1.8zM18 13l.9 2.1L21 16l-2.1.9L18 19l-.9-2.1L15 16l2.1-.9z"/></svg>해설</button>
+          <button class="ibtn" id="dPhotoBtn" aria-expanded="false" aria-controls="dPhoto" title="위키미디어 공용 사진 보기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>이미지</button>
           <button class="ibtn sq" id="dCopy" title="설명 복사" aria-label="설명 복사"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></svg></button>
           <button class="ibtn" id="dShare" title="이 지명 링크 복사">🔗 링크</button>
         </div>
         <p class="dt-sum" id="dSum"></p>
+        <figure class="xpanel photo" id="dPhoto" hidden><div class="ph" id="dPhotoBox">사진을 불러오는 중…</div><figcaption id="dPhotoCap"></figcaption></figure>
+        <div class="xpanel guide" id="dGuide" hidden></div>
         <div class="mini">
           <div id="miniMap" aria-label="미니 지도"></div>
           <span class="hint" id="miniHint">두 손가락 확대·이동</span>
@@ -277,6 +298,7 @@ mark{background:rgba(201,162,75,.35);color:inherit;border-radius:3px;padding:0 1
 <div class="toast" id="toast"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="bible-map-place-guides.js"></script>
 <script>
 /* ══════════════════════════════════════════════
    지명 데이터
@@ -731,7 +753,62 @@ function renderDetail(id,keepScroll){
   if(!keepScroll)$("#detailScroll").scrollTop=0;
   $("#dBack span").textContent=lastFrom==="map"?"지도":"목록";
   drawMini(p);
+  renderExtras(p);
 }
+/* ───── 해설 · 이미지 (사진 1의 'AI'·'이미지' 버튼) ─────
+   해설은 bible-map-place-guides.js 에 미리 써 둔 글이고, 사진은 위키백과 문서의 대표 사진 가운데
+   위키미디어 공용(Commons)에 올라 있는 자유 라이선스 이미지만 불러와 작가·라이선스를 함께 표시합니다. */
+const GUIDES=window.PLACE_GUIDES||{};
+let extra={guide:false,photo:false};
+function setExtra(kind,on){
+  extra[kind]=on;
+  const btn=$(kind==="guide"?"#dGuideBtn":"#dPhotoBtn"),box=$(kind==="guide"?"#dGuide":"#dPhoto");
+  btn.classList.toggle("on",on);btn.setAttribute("aria-expanded",String(on));box.hidden=!on;
+  if(on&&kind==="photo")loadPhoto(byId[cur]);
+}
+function renderExtras(p){
+  const g=GUIDES[p.id];
+  $("#dGuideBtn").style.display=g?"":"none";
+  $("#dGuide").innerHTML=g?`<div class="gh">✨ ${esc(p.ko)} 해설<small>학습용으로 미리 쓴 글</small></div>`+
+    [["📜 역사·지리",g.hist,""],["📖 성경 속 이야기",g.story,""],["🙏 묵상 포인트",g.med,"med"]].filter(x=>x[1]).map(([h,t,c])=>`<section class="${c}"><h4>${h}</h4><p>${esc(t)}</p></section>`).join(""):"";
+  const m=decodeURIComponent(location.hash).match(/[&?]show=([\w,]+)/), want=m?m[1].split(","):[];
+  setExtra("guide",!!g&&(want.includes("guide")||want.includes("all")));
+  setExtra("photo",want.includes("photo")||want.includes("all"));
+}
+const photoCache={};
+const strip=h=>{const d=document.createElement("div");d.innerHTML=h||"";return d.textContent.replace(/\s+/g," ").trim()};
+async function findPhoto(p){
+  const titles=(GUIDES[p.id]&&GUIDES[p.id].wiki)||[p.en];
+  for(const t of titles){
+    try{
+      const r=await fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(t.replace(/ /g,"_")));
+      if(!r.ok)continue;
+      const j=await r.json(), src=((j.originalimage||j.thumbnail||{}).source||"").split("?")[0];
+      if(!/\/wikipedia\/commons\//.test(src))continue; /* 공용(자유 라이선스) 파일만 */
+      const seg=src.split("/commons/")[1].split("/"), file=decodeURIComponent(seg[0]==="thumb"?seg[3]:seg[2]);
+      const q="https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=900&titles="+encodeURIComponent("File:"+file);
+      const ii=Object.values((await (await fetch(q)).json()).query.pages)[0].imageinfo[0], md=ii.extmetadata||{};
+      return {img:ii.thumburl||ii.url,page:ii.descriptionurl,file,article:j.content_urls&&j.content_urls.desktop.page,title:j.title,
+        artist:strip(md.Artist&&md.Artist.value)||"작가 미상",license:strip(md.LicenseShortName&&md.LicenseShortName.value)||"라이선스는 파일 페이지 참고",licUrl:md.LicenseUrl&&md.LicenseUrl.value};
+    }catch(_){}
+  }
+  return null;
+}
+async function loadPhoto(p){
+  const box=$("#dPhotoBox"),cap=$("#dPhotoCap"),id=p.id;
+  if(box.dataset.id===id&&photoCache[id]!==undefined)return;
+  box.dataset.id=id; box.innerHTML="사진을 불러오는 중…"; cap.innerHTML="";
+  if(!(id in photoCache))photoCache[id]=findPhoto(p);
+  const ph=await photoCache[id]; if(cur!==id)return;
+  const commons="https://commons.wikimedia.org/w/index.php?search="+encodeURIComponent(p.en);
+  if(!ph){box.innerHTML=`<span>사진을 불러오지 못했어요 · <a href="${commons}" target="_blank" rel="noopener">위키미디어 공용에서 찾기</a></span>`;return}
+  box.innerHTML=`<img src="${esc(ph.img)}" alt="${esc(p.ko)} (${esc(ph.title)}) 사진" loading="lazy"><a class="full" href="${esc(ph.page)}" target="_blank" rel="noopener">원본 ↗</a>`;
+  box.querySelector("img").onerror=()=>{box.innerHTML=`<span>사진을 불러오지 못했어요 · <a href="${commons}" target="_blank" rel="noopener">위키미디어 공용에서 찾기</a></span>`};
+  const lic=ph.licUrl?`<a href="${esc(ph.licUrl)}" target="_blank" rel="noopener">${esc(ph.license)}</a>`:esc(ph.license);
+  cap.innerHTML=`<b>${esc(ph.title)}</b> · 사진: ${esc(ph.artist)} · ${lic} · <a href="${esc(ph.page)}" target="_blank" rel="noopener">위키미디어 공용</a>`;
+}
+$("#dGuideBtn").onclick=()=>setExtra("guide",!extra.guide);
+$("#dPhotoBtn").onclick=()=>setExtra("photo",!extra.photo);
 $("#dKw").addEventListener("click",e=>{const b=e.target.closest("button[data-id]");if(b)go("place",b.dataset.id)});
 $("#dBack").onclick=()=>{lastFrom==="map"?go("map",cur):go("list")};
 $("#dFull").onclick=()=>go("map",cur);
