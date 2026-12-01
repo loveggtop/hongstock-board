@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>지도로 보는 바이블 — 포로와 귀환의 길</title>
+<meta name="description" content="북이스라엘의 앗수르 포로, 남유다의 바벨론 포로, 스룹바벨·에스라·느헤미야의 세 차례 귀환을 번호 순서대로 지도 위에서 따라가 보는 페이지.">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<style>
+:root{
+  --bg:#f3efe6; --panel:#fbf8f0; --ink:#2f2a22; --sub:#7a6e5a; --line:#e2d8c2;
+  --accent:#c0392b; --gold:#c9a24b; --chip:#2f2a22; --chip-ink:#fbf8f0;
+  --route:#2b5d9c; --route-soft:#9bb7da; --place:#1f8a5b; --water:#3d7fb5;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;background:var(--bg);color:var(--ink);overflow:hidden}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+
+/* 상단 바 */
+.topbar{position:relative;z-index:500;background:var(--panel);border-bottom:1px solid var(--line);padding:10px 14px 8px;display:flex;align-items:flex-start;gap:10px}
+.back{flex:0 0 auto;text-decoration:none;color:var(--sub);font-size:.82rem;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:#fff;white-space:nowrap}
+.titlebox{flex:1;min-width:0}
+.ttl{font-size:1rem;font-weight:800;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ttl b{color:var(--route)}
+.meta{font-size:.78rem;color:var(--sub);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 지도 */
+.stage{position:relative;flex:1;min-height:0}
+#map{position:absolute;inset:0;background:#cfe0e6;z-index:0}
+.leaflet-container{font-family:inherit}
+
+/* 우측 버튼 */
+.fab{position:absolute;right:12px;top:12px;z-index:600;display:flex;flex-direction:column;gap:8px}
+.fab button{width:44px;height:44px;border-radius:12px;border:0;background:var(--chip);color:var(--chip-ink);font-size:1.35rem;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.25);display:grid;place-items:center}
+.fab button.small{font-size:.66rem;font-weight:800;line-height:1.15}
+.fab button.off{background:#fff;color:var(--sub);border:1px solid var(--line)}
+
+/* 번호 마커 */
+.stop-icon{background:none;border:0}
+.stop{width:30px;height:30px;border-radius:50%;background:var(--c,var(--route));color:#fff;font-weight:800;font-size:.88rem;display:grid;place-items:center;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .2s,background .2s;cursor:pointer}
+.stop.visited{filter:saturate(.55) brightness(1.15)}
+.stop.multi{width:100%;border-radius:15px;font-size:.8rem}
+.stop.active{filter:none;background:var(--accent);transform:scale(1.28);box-shadow:0 0 0 6px rgba(192,57,43,.22),0 2px 8px rgba(0,0,0,.4)}
+.stop-label{position:absolute;left:50%;top:33px;transform:translateX(-50%);white-space:nowrap;font-weight:800;font-size:.86rem;color:var(--ink);text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;pointer-events:none}
+.stop-label.active{color:var(--accent)}
+.stop-label.r{left:calc(100% + 6px);top:5px;transform:none}
+.stop-label.l{left:auto;right:calc(100% + 6px);top:5px;transform:none}
+#map.far .stop-label.r,#map.far .stop-label.l{top:6px}
+
+/* 일반 지명 마커 */
+.place-icon{background:none;border:0}
+.pdot{width:12px;height:12px;border-radius:50%;background:var(--place);border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.35);cursor:pointer}
+.plabel{position:absolute;left:50%;top:13px;transform:translateX(-50%);white-space:nowrap;font-size:.76rem;font-weight:700;color:#3e463d;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;pointer-events:none}
+
+/* 지역/물 라벨 */
+.region-label{background:none;border:0;text-align:center;white-space:nowrap;pointer-events:none}
+.region-label b{display:block;font-size:.95rem;letter-spacing:.06em;text-shadow:0 0 4px #fff,0 0 4px #fff}
+.region-label span{display:block;font-size:.68rem;color:var(--sub);text-shadow:0 0 3px #fff,0 0 3px #fff}
+.water-label{background:none;border:0;white-space:nowrap;font-style:italic;font-size:.8rem;color:var(--water);text-shadow:0 0 3px #e8f1f6,0 0 3px #e8f1f6;pointer-events:none;text-align:center}
+
+/* 하단 카드 */
+.card{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100% - 24px));z-index:700;background:rgba(36,32,27,.94);color:#f4efe4;border-radius:18px;padding:14px 16px 14px;box-shadow:0 12px 32px rgba(0,0,0,.35);backdrop-filter:blur(6px)}
+.card[hidden]{display:none}
+.card-head{display:flex;align-items:center;gap:10px}
+.badge{flex:0 0 auto;font-weight:800;font-size:.86rem;color:#9fc0ea;background:rgba(159,192,234,.14);border-radius:8px;padding:4px 9px}
+.badge.place{color:#9ed8b8;background:rgba(158,216,184,.14)}
+.card h2{font-size:1.2rem;font-weight:800;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.close{flex:0 0 auto;background:none;border:0;color:#bdb3a2;font-size:1.3rem;cursor:pointer;width:32px;height:32px;border-radius:8px}
+.close:hover{background:rgba(255,255,255,.08)}
+.names{font-size:.84rem;color:#cfc6b6;margin-top:6px}
+.verse{margin-top:8px;font-size:.95rem;line-height:1.55}
+.verse .ref{color:#e8cf8a;font-weight:800;margin-right:4px}
+.extra{margin-top:6px;font-size:.82rem;color:#bdb3a2;line-height:1.5}
+.nav{display:flex;gap:10px;margin-top:12px}
+.nav button{flex:1;height:44px;border:0;border-radius:12px;background:var(--route);color:#fff;font-size:1.05rem;font-weight:800;cursor:pointer}
+.nav button:disabled{opacity:.35;cursor:default}
+.nav button.play{flex:0 0 64px;background:#4a4337;font-size:.8rem}
+.progress{height:4px;border-radius:2px;background:rgba(255,255,255,.12);margin-top:10px;overflow:hidden}
+.progress i{display:block;height:100%;background:#9fc0ea;transition:width .3s}
+
+/* 목록 패널 */
+.list{position:absolute;right:66px;top:12px;z-index:650;width:min(300px,calc(100% - 90px));max-height:calc(100% - 200px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 26px rgba(0,0,0,.2);padding:6px}
+.list[hidden]{display:none}
+.list h3{font-size:.78rem;color:var(--sub);padding:8px 10px 4px}
+.list button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:10px;cursor:pointer;font:inherit;color:var(--ink)}
+.list button:hover,.list button.on{background:#efe6d2}
+.list .n{flex:0 0 24px;height:24px;border-radius:50%;background:var(--route);color:#fff;font-size:.76rem;font-weight:800;display:grid;place-items:center}
+.list .t{font-size:.9rem;font-weight:700}
+.list .s{display:block;font-size:.74rem;color:var(--sub);font-weight:400}
+
+.leaflet-control-scale{margin-left:12px!important;margin-top:10px!important}
+.leaflet-control-scale-line{background:rgba(251,248,240,.85);border-color:var(--ink);color:var(--ink)}
+.leaflet-control-attribution{font-size:.62rem}
+/* 축소 시 라벨 정리 */
+#map.far .stop-label:not(.active){font-size:.7rem;top:27px}
+#map.far .plabel,#map.far .region-label span{display:none}
+#map.far .stop{width:24px;height:24px;font-size:.74rem;margin:3px}
+#map.far .stop.multi{width:calc(100% - 6px);font-size:.68rem}
+@media (min-width:900px){
+  .card{left:16px;transform:none;width:400px}
+}
+@media (max-width:520px){
+  .ttl{font-size:.92rem}
+  .ttl .pre{display:none}
+  .topbar .back{padding:6px 9px;font-size:.78rem}
+  .card{padding:12px 13px}
+  .card h2{font-size:1.08rem}
+  .verse{font-size:.9rem}
+}
+
+/* 여행 탭 */
+.jtabs{position:relative;z-index:500;display:flex;gap:6px;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.jtabs::-webkit-scrollbar{display:none}
+.jtabs button{flex:0 0 auto;display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:.86rem;font-weight:800;cursor:pointer}
+.jtabs button i{width:14px;height:0;border-top:3px dotted var(--c)}
+.jtabs button span{font-size:.72rem;font-weight:600;color:var(--sub)}
+.jtabs button.on{background:var(--c);border-color:var(--c);color:#fff}
+.jtabs button.on i{border-top-color:#fff}
+.jtabs button.on span{color:rgba(255,255,255,.85)}
+.meta{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.dict{display:inline-block;margin-top:8px;color:#e8cf8a;font-size:.86rem;font-weight:800;text-decoration:none;border-bottom:1px dashed rgba(232,207,138,.5)}
+.dict:hover{color:#fff}
+.region-label b{font-size:.9rem}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <a class="back" href="bible66-biblical-background.html">← 성경 66권</a>
+    <div class="titlebox">
+      <div class="ttl"><span class="pre">지도로 보는 바이블 · </span><b>포로와 귀환의 길</b></div>
+      <div class="meta" id="jMeta">앗수르·바벨론 포로와 세 차례 귀환 — 번호를 따라 이전·다음으로 넘겨 보세요</div>
+    </div>
+    <a class="back" id="eraLink" href="bible-map-eras.html#exile" title="이 시대의 세력도 보기">시대 지도 ›</a>
+  </header>
+  <nav class="jtabs" id="jtabs" aria-label="경로 선택"></nav>
+  <div class="stage">
+    <div id="map" role="application" aria-label="포로와 귀환 경로 지도"></div>
+    <div class="fab">
+      <button id="zin" title="확대" aria-label="확대">＋</button>
+      <button id="zout" title="축소" aria-label="축소">－</button>
+      <button id="btnList" title="이번 경로 목록" aria-label="이번 경로 목록">☰</button>
+      <button id="btnFit" class="small" title="이번 경로 전체 보기">전체<br>보기</button>
+      <button id="btnAll" class="small off" title="다른 경로 함께 보기">모든<br>경로</button>
+    </div>
+    <nav class="list" id="list" hidden aria-label="경로 지점 목록"></nav>
+    <section class="card" id="card" aria-live="polite">
+      <div class="card-head">
+        <span class="badge" id="badge">앗수르 포로 1 / 9</span>
+        <h2 id="cName"></h2>
+        <button class="close" id="cClose" aria-label="카드 닫기">✕</button>
+      </div>
+      <div class="names" id="cNames"></div>
+      <p class="verse" id="cVerse"></p>
+      <p class="extra" id="cExtra"></p>
+      <a class="dict" id="cDict" hidden>📖 지명 사전에서 자세히 보기 ›</a>
+      <div class="nav" id="cNav">
+        <button id="prev" aria-label="이전 지점">‹</button>
+        <button id="play" class="play" aria-label="자동 재생">▶ 재생</button>
+        <button id="next" aria-label="다음 지점">›</button>
+      </div>
+      <div class="progress" id="cProg"><i id="cBar"></i></div>
+    </section>
+  </div>
+</div>
+
+<!-- 데이터: 경로별 지점 (좌표는 전통적 비정 위치 기준의 근사값, q=위치 추정)
+     via: 이전 지점에서 이 지점으로 올 때 거쳐 간 곳(번호 없이 경로만) · gap: 이전 지점과 이어진 이동이 아닌 다음 사건(옅은 점선)
+     dict: 지명 사전(bible-map-places.html) id · era: 시대 지도(bible-map-eras.html) id · realm: 그 시대 제국의 개략 영역 -->
+<script type="application/json" id="data">
+{
+  "journeys": [
+    {"id":"assyria","short":"앗수르 포로","name":"북이스라엘, 앗수르로","years":"BC 733–722년","ref":"왕하 15:29, 17장","color":"#c0642b","era":"exile",
+     "intro":"디글랏빌레셀이 갈릴리를 치고(733), 살만에셀·사르곤이 3년 포위 끝에 사마리아를 무너뜨려(722) 열 지파를 앗수르 땅 곳곳으로 옮겼어요.",
+     "realm":{"n":"앗수르 제국","c":"#c98236","p":[[37.4,38.6],[37.6,43.0],[37.2,44.6],[35.7,44.8],[35.3,43.4],[35.9,40.5],[36.2,38.5]]},
+     "stops":[
+      {"pid":"hazor","name":"하솔 · 납달리 땅","en":"Hazor / Naphtali","modern":"이스라엘 텔 하솔(Tel Hazor)","ll":[33.017,35.568],"lab":"r","ref":"왕하 15:29","summary":"앗수르 왕 디글랏빌레셀이 와서 이욘·아벨벧마아가·야노아·게데스·하솔·길르앗·갈릴리와 납달리 온 땅을 점령하고 백성을 사로잡아 갔어요.","extra":"1차 포로(BC 733). 이사야는 이 '흑암에 행하던' 스불론·납달리 땅에 큰 빛이 비칠 것을 예언해요(사 9:1–2, 마 4:15–16)."},
+      {"pid":"damascus","name":"다메섹","en":"Damascus","modern":"시리아 다마스쿠스(Damascus)","ll":[33.513,36.292],"lab":"r","ref":"왕하 16:9","summary":"유다 왕 아하스의 요청을 받은 디글랏빌레셀이 아람의 수도 다메섹을 점령하고 르신 왕을 죽였어요(BC 732).","extra":"북이스라엘의 동맹 아람이 먼저 무너지면서 사마리아는 홀로 남게 돼요(사 17:1).","dict":"damascus","via":[[32.95,35.95]]},
+      {"pid":"samaria","name":"사마리아 함락","en":"Samaria","modern":"팔레스타인 세바스티아(Sebastia)","ll":[32.276,35.197],"lab":"l","ref":"왕하 17:5–6","summary":"호세아 왕이 조공을 끊고 애굽을 의지하자 살만에셀이 3년을 에워쌌고, 호세아 9년(BC 722)에 사마리아가 함락됐어요.","extra":"왕하 17:7–23 — 멸망의 이유: 여로보암의 길(금송아지)을 떠나지 않고 선지자들의 경고를 듣지 않았기 때문이라고 기록해요.","dict":"samaria","via":[[32.9,35.75]]},
+      {"pid":"haran","name":"하란","en":"Harran","modern":"튀르키예 하란(Harran)","ll":[36.86,39.03],"lab":"l","ref":"왕하 19:12","summary":"포로 행렬은 다메섹과 하맛을 지나 유브라데 강을 건너 앗수르 본토로 끌려갔어요. 하란은 앗수르가 정복한 성읍 목록에 나와요.","extra":"아브라함이 갈대아 우르를 떠나 머물렀던 곳(창 11:31). 조상이 떠나온 길을 후손이 포로가 되어 되짚어 간 셈이에요.","dict":"haran","via":[[33.51,36.29],[35.13,36.75],[36.2,37.16],[36.83,38.02]]},
+      {"pid":"gozan","name":"고산 (하볼 강가)","en":"Gozan on the Habor","modern":"시리아 텔 할라프(Tell Halaf)","ll":[36.83,40.04],"lab":"r","ref":"왕하 17:6","summary":"앗수르 왕이 이스라엘 사람을 사로잡아 '고산 강 가에 있는 하볼'에 두었어요.","extra":"대상 5:26 — 르우벤·갓·므낫세 반 지파도 할라와 하볼과 하라와 고산 강가로 옮겨졌어요."},
+      {"pid":"nineveh","name":"니느웨","en":"Nineveh","modern":"이라크 모술(Mosul) 맞은편 쿠윤지크","ll":[36.36,43.15],"lab":"l","ref":"왕하 19:36","summary":"앗수르 제국의 수도. 산헤립이 예루살렘에서 물러나 돌아와 머문 곳이에요.","extra":"요나가 회개를 외쳤고(욘 3장), 나훔이 멸망을 예언했어요. BC 612년 바벨론·메대 연합군에 함락돼요.","dict":"nineveh","via":[[36.9,41.6]]},
+      {"pid":"halah","name":"할라","en":"Halah","modern":"이라크 북부, 니느웨 북동쪽(위치 추정)","ll":[36.7,43.55],"lab":"r","ref":"왕하 17:6","summary":"이스라엘 포로가 '할라'에 정착했어요. 니느웨 북동쪽 지역으로 보지만 정확한 위치는 알 수 없어요.","q":true},
+      {"pid":"media","name":"메대 사람의 고을 (악메다)","en":"Cities of the Medes / Ecbatana","modern":"이란 하마단(Hamadan)","ll":[34.8,48.52],"lab":"l","ref":"왕하 17:6, 18:11","summary":"일부는 자그로스 산맥 너머 '메대 사람의 여러 고을'까지 옮겨졌어요. 악메다는 메대의 수도예요.","extra":"이렇게 흩어진 열 지파는 다시 한 나라로 돌아오지 못했어요. 그래서 '잃어버린 열 지파'라는 말이 생겼어요.","via":[[35.6,45.6]]},
+      {"pid":"samaria","name":"사마리아 (이방인 이주)","en":"Samaria","modern":"팔레스타인 세바스티아(Sebastia)","ll":[32.276,35.197],"lab":"l","ref":"왕하 17:24–41","summary":"앗수르 왕이 바벨론·구다·아와·하맛·스발와임 사람을 사마리아 성읍들에 옮겨 살게 했어요. 그들은 여호와도 경외하고 자기 신들도 섬겼어요.","extra":"사마리아 사람의 기원. 예수님 시대 유대인과 사마리아인의 갈등(요 4:9)이 여기서 시작돼요.","dict":"samaria","gap":true}
+     ]},
+    {"id":"babylon","short":"바벨론 포로","name":"남유다, 바벨론으로","years":"BC 605–582년","ref":"왕하 24–25장, 렘·겔·단","color":"#7a4fb0","era":"exile",
+     "intro":"느부갓네살이 세 차례(605·597·586) 예루살렘을 쳐서 왕족·용사·기술자부터 백성까지 바벨론으로 끌고 갔어요. 70년 포로기의 시작이에요(렘 25:11).",
+     "realm":{"n":"신바벨론 제국","c":"#8a63c4","p":[[34.6,40.6],[34.8,44.0],[33.5,46.0],[31.5,47.6],[30.2,47.3],[30.8,44.5],[32.6,41.6],[33.5,40.6]]},
+     "stops":[
+      {"pid":"carchemish","name":"갈그미스 전투","en":"Carchemish","modern":"튀르키예·시리아 국경 제라블루스(Jarabulus) 부근","ll":[36.83,38.02],"lab":"r","ref":"렘 46:2","summary":"BC 605년 바벨론 왕세자 느부갓네살이 유브라데 강가 갈그미스에서 애굽 왕 느고를 크게 무찔렀어요.","extra":"이 전투로 근동의 주인이 애굽에서 바벨론으로 바뀌어요. 4년 전 요시야는 이 느고를 막다가 므깃도에서 전사했어요(왕하 23:29)."},
+      {"pid":"jerusalem","name":"예루살렘 · 1차 포로","en":"Jerusalem","modern":"예루살렘(Jerusalem)","ll":[31.778,35.235],"lab":"l","ref":"단 1:1–6, 왕하 24:1","summary":"여호야김 3년(BC 605) 느부갓네살이 예루살렘을 에워싸고 성전 그릇 일부와 왕족·귀족 소년들을 데려갔어요.","extra":"다니엘과 세 친구(하나냐·미사엘·아사랴)가 이때 끌려갔어요.","dict":"jerusalem","via":[[36.2,37.16],[35.13,36.75],[34.45,36.55],[33.51,36.29],[32.9,35.6]]},
+      {"pid":"babylon","name":"바벨론","en":"Babylon","modern":"이라크 힐라(Hillah) 부근 유적","ll":[32.54,44.42],"lab":"r","ref":"단 1:3–7","summary":"끌려온 소년들은 갈대아 학문과 언어를 3년간 배웠어요. 다니엘은 왕의 음식으로 자신을 더럽히지 않기로 뜻을 정했어요(1:8).","extra":"시 137:1 — '우리가 바벨론의 여러 강변 거기에 앉아서 시온을 기억하며 울었도다.'","dict":"babylon","via":[[32.9,35.6],[33.51,36.29],[34.45,36.55],[35.13,36.75],[36.2,37.16],[36.83,38.02],[35.95,39.02],[34.55,40.89],[33.45,43.55]]},
+      {"pid":"jerusalem","name":"예루살렘 · 2차 포로","en":"Jerusalem","modern":"예루살렘(Jerusalem)","ll":[31.778,35.235],"lab":"l","ref":"왕하 24:10–16","summary":"BC 597년 느부갓네살이 다시 올라와 여호야긴 왕과 왕족, 용사 7천, 장인 1천 등 1만 명을 사로잡아 갔어요.","extra":"에스겔이 이때 함께 끌려갔어요(겔 1:2). 바벨론은 시드기야를 꼭두각시 왕으로 세웠어요.","dict":"jerusalem","gap":true},
+      {"pid":"tel-abib","name":"그발 강가 델아빕","en":"Tel-abib by the Chebar","modern":"이라크 니푸르(Nippur) 부근(위치 추정)","ll":[32.13,45.23],"lab":"r","ref":"겔 1:1–3, 3:15","summary":"2차 포로민이 정착한 그발 강가. 포로 된 지 5년(BC 593)에 에스겔이 하늘이 열리고 하나님의 환상을 봤어요.","extra":"겔 37장 — 마른 뼈 골짜기 환상. 포로민에게 회복의 소망을 선포했어요.","via":[[32.9,35.6],[33.51,36.29],[34.45,36.55],[35.13,36.75],[36.2,37.16],[36.83,38.02],[35.95,39.02],[34.55,40.89],[33.45,43.55],[32.54,44.42]],"q":true},
+      {"pid":"lachish","name":"라기스","en":"Lachish","modern":"이스라엘 텔 라기스(Tel Lachish)","ll":[31.565,34.849],"lab":"l","ref":"렘 34:7","summary":"시드기야가 반역하자 바벨론 군대가 다시 와서 유다의 견고한 성읍을 하나씩 무너뜨렸어요. 라기스와 아세가만 남았어요.","extra":"발굴된 '라기스 서신'에는 '아세가의 봉화가 보이지 않는다'는 군 지휘관의 보고가 남아 있어요.","gap":true},
+      {"pid":"jerusalem","name":"예루살렘 함락","en":"Jerusalem","modern":"예루살렘(Jerusalem)","ll":[31.778,35.235],"lab":"l","ref":"왕하 25:1–10","summary":"1년 반 포위 끝에 BC 586년 성벽이 뚫렸어요. 느부사라단이 성전과 왕궁과 모든 큰 집을 불사르고 성벽을 헐었어요.","extra":"예레미야애가는 무너진 예루살렘을 바라보며 부른 애가예요. 그래도 '주의 긍휼이 아침마다 새로우니'(애 3:22–23).","dict":"jerusalem","via":[[31.65,35.0]]},
+      {"pid":"riblah","name":"립나 (리블라)","en":"Riblah","modern":"시리아 립레(Ribleh)","ll":[34.45,36.55],"lab":"r","ref":"왕하 25:6–7, 20–21","summary":"도망치던 시드기야가 여리고 평지에서 잡혀 느부갓네살의 본영 립나로 끌려왔어요. 아들들이 눈앞에서 죽임당하고 그의 눈은 뽑혔어요.","extra":"에스겔의 예언 '그가 그 땅을 보지 못하고 거기서 죽으리라'(겔 12:13)가 이루어졌어요.","via":[[31.87,35.44],[32.9,35.6],[33.51,36.29]]},
+      {"pid":"babylon","name":"바벨론 · 3차 포로","en":"Babylon","modern":"이라크 힐라(Hillah) 부근 유적","ll":[32.54,44.42],"lab":"r","ref":"왕하 25:11, 렘 52:28–30","summary":"성에 남은 백성과 항복한 자들이 바벨론으로 끌려갔어요. 가장 가난한 자들만 남겨 포도원을 가꾸게 했어요.","extra":"렘 29:10 — '바벨론에서 칠십 년이 차면 내가 너희를 돌보고… 너희를 이곳으로 돌아오게 하리라.'","dict":"babylon","via":[[35.13,36.75],[36.2,37.16],[36.83,38.02],[35.95,39.02],[34.55,40.89],[33.45,43.55]]},
+      {"pid":"mizpah","name":"미스바","en":"Mizpah","modern":"팔레스타인 텔 엔나스베(Tell en-Nasbeh)","ll":[31.885,35.215],"lab":"r","ref":"렘 40:5–41:3","summary":"바벨론이 그달리야를 총독으로 세웠고, 예레미야도 그와 함께 남았어요. 그러나 이스마엘이 그달리야를 암살했어요.","gap":true},
+      {"pid":"tahpanhes","name":"다바네스 (애굽)","en":"Tahpanhes","modern":"이집트 텔 데프네(Tell Defenneh)","ll":[30.87,32.03],"lab":"r","ref":"렘 43:5–9","summary":"바벨론의 보복이 두려운 남은 자들이 '애굽으로 가지 말라'는 말씀을 거역하고 예레미야까지 데리고 애굽으로 내려갔어요.","extra":"예레미야의 마지막 기록은 애굽 땅에서의 예언이에요(렘 44장).","via":[[31.5,34.47],[31.12,33.8]]}
+     ]},
+    {"id":"return1","short":"1차 귀환","name":"1차 귀환 · 스룹바벨","years":"BC 538–516년","ref":"스 1–6장, 학·슥","color":"#1f8a5b","era":"return",
+     "intro":"바사 왕 고레스가 바벨론을 무너뜨리고 칙령을 내리자, 스룹바벨과 대제사장 예수아가 약 5만 명을 이끌고 돌아와 성전을 재건했어요.",
+     "realm":{"n":"바사 (페르시아) 제국","c":"#3f9a6e","p":[[38.4,39.8],[38.9,45.0],[37.5,50.0],[33.0,50.6],[29.6,50.4],[30.5,47.6],[31.0,44.5],[33.0,40.7],[35.6,38.8]]},
+     "stops":[
+      {"pid":"babylon","name":"바벨론 · 고레스 칙령","en":"Babylon","modern":"이라크 힐라(Hillah) 부근 유적","ll":[32.54,44.42],"lab":"r","ref":"스 1:1–4, 단 5:30–31","summary":"BC 539년 바벨론이 하룻밤에 무너졌고, 고레스 원년에 '예루살렘으로 올라가 성전을 건축하라'는 칙령이 내려졌어요.","extra":"이사야는 약 150년 전에 고레스의 이름을 불러 예언했어요(사 44:28, 45:1). 예레미야가 말한 70년이 찼어요(대하 36:21–23).","dict":"babylon"},
+      {"pid":"jerusalem","name":"예루살렘 · 제단 재건","en":"Jerusalem","modern":"예루살렘(Jerusalem)","ll":[31.778,35.235],"lab":"l","ref":"스 2:64–3:6","summary":"회중 42,360명과 노비 7,337명이 돌아왔어요. 일곱째 달에 무너진 터 위에 제단을 쌓고 번제를 드리며 초막절을 지켰어요.","extra":"약 1,400km, 넉 달 가까운 길이었어요(에스라 일행 기준, 스 7:9).","dict":"jerusalem","via":[[33.45,43.55],[34.55,40.89],[35.95,39.02],[36.2,37.16],[35.13,36.75],[33.51,36.29],[32.9,35.6]]},
+      {"pid":"jerusalem","name":"예루살렘 · 성전 기초","en":"Jerusalem","modern":"예루살렘(Jerusalem)","ll":[31.778,35.235],"lab":"l","ref":"스 3:8–13","summary":"돌아온 지 이듬해 둘째 달에 성전 기초를 놓았어요. 첫 성전을 본 노인들은 통곡하고 많은 사람은 기뻐 크게 외쳤어요.","dict":"jerusalem"},
+      {"pid":"samaria","name":"사마리아 · 방해","en":"Samaria","modern":"팔레스타인 세바스티아(Sebastia)","ll":[32.276,35.197],"lab":"l","ref":"스 4:1–5, 4:24","summary":"'함께 건축하자'는 제안을 거절하자 그 땅 백성이 고발하고 방해해서 다리오 왕 2년까지 공사가 멈췄어요.","extra":"약 16년 동안 성전 공사가 중단됐어요.","dict":"samaria"},
+      {"pid":"ecbatana","name":"악메다 · 조서 발견","en":"Ecbatana","modern":"이란 하마단(Hamadan)","ll":[34.8,48.52],"lab":"r","ref":"스 6:1–5","summary":"총독 닷드내의 질의에 다리오 왕이 문서 창고를 조사하게 했고, 메대 도의 악메다 궁에서 고레스의 성전 건축 조서가 발견됐어요.","extra":"다리오는 오히려 비용을 왕실 세금에서 대 주라고 명했어요(6:8).","gap":true},
+      {"pid":"jerusalem","name":"예루살렘 · 성전 완공","en":"Jerusalem","modern":"예루살렘(Jerusalem)","ll":[31.778,35.235],"lab":"l","ref":"스 6:14–18, 학 1–2, 슥 4:9","summary":"학개와 스가랴의 격려로 공사가 재개되어 다리오 왕 6년(BC 516) 아달월 3일에 성전이 완공됐어요. 기쁨으로 봉헌식을 하고 유월절을 지켰어요.","extra":"'스룹바벨의 손이 이 성전의 기초를 놓았은즉 그의 손이 또한 그 일을 마치리라'(슥 4:9).","dict":"jerusalem","gap":true}
+     ]},
+    {"id":"return2","short":"2차 귀환","name":"에스더와 2차 귀환 · 에스라","years":"BC 479–458년","ref":"에 1–10장, 스 7–10장","color":"#2b5d9c","era":"return",
+     "intro":"수산 궁의 왕후 에스더가 민족 말살 음모를 막았고, 20여 년 뒤 학사 에스라가 아닥사스다 왕의 조서를 받아 율법을 가르치러 돌아왔어요.",
+     "realm":{"n":"바사 (페르시아) 제국","c":"#3f9a6e","p":[[38.4,39.8],[38.9,45.0],[37.5,50.0],[33.0,50.6],[29.6,50.4],[30.5,47.6],[31.0,44.5],[33.0,40.7],[35.6,38.8]]},
+     "stops":[
+      {"pid":"susa","name":"수산 궁 · 에스더","en":"Susa","modern":"이란 슈시(Shush)","ll":[32.19,48.26],"lab":"r","ref":"에 2:17, 4:14, 9:20–28","summary":"아하수에로 왕이 에스더를 왕후로 삼았어요. 하만이 유다인을 멸하려 하자 '죽으면 죽으리이다' 하고 왕 앞에 나아가 민족을 구했어요.","extra":"부림절의 유래. '네가 왕후의 자리를 얻은 것이 이때를 위함이 아닌지 누가 알겠느냐'(4:14).","dict":"susa"},
+      {"pid":"babylon","name":"바벨론 · 에스라 출발","en":"Babylon","modern":"이라크 힐라(Hillah) 부근 유적","ll":[32.54,44.42],"lab":"r","ref":"스 7:6–10","summary":"아닥사스다 왕 7년(BC 458) 첫째 달 초하루, 율법에 익숙한 학사 에스라가 왕의 조서를 받아 길을 떠났어요.","extra":"'에스라가 여호와의 율법을 연구하여 준행하며 율례와 규례를 이스라엘에게 가르치기로 결심하였었더라'(7:10).","dict":"babylon","gap":true},
+      {"pid":"ahava","name":"아하와 강가","en":"River Ahava","modern":"바벨론 북서쪽 유브라데 운하(위치 추정)","ll":[33.0,44.05],"lab":"l","ref":"스 8:15–23","summary":"사흘을 머물며 레위인을 더 모았어요. 왕에게 호위병을 청하기 부끄러워 금식하며 평탄한 길을 하나님께 구했어요.","extra":"'우리 하나님의 손은 자기를 찾는 모든 자에게 선을 베푸시고'(8:22).","q":true},
+      {"pid":"jerusalem","name":"예루살렘 · 에스라 도착","en":"Jerusalem","modern":"예루살렘(Jerusalem)","ll":[31.778,35.235],"lab":"l","ref":"스 7:9, 8:31–10:17","summary":"넉 달 만에 다섯째 달 초하루에 도착했어요. 백성의 이방인 통혼 소식에 옷을 찢고 기도했고, 백성이 함께 회개했어요.","extra":"약 1,500명의 남자와 가족이 함께 돌아왔어요(스 8:1–14).","dict":"jerusalem","via":[[34.55,40.89],[35.95,39.02],[36.2,37.16],[35.13,36.75],[33.51,36.29],[32.9,35.6]]}
+     ]},
+    {"id":"return3","short":"3차 귀환","name":"3차 귀환 · 느헤미야","years":"BC 445–432년","ref":"느 1–13장","color":"#b0412f","era":"return",
+     "intro":"수산 궁의 술 맡은 관원 느헤미야가 무너진 성벽 소식에 울며 기도했고, 총독이 되어 돌아와 52일 만에 예루살렘 성벽을 다시 세웠어요.",
+     "realm":{"n":"바사 (페르시아) 제국","c":"#3f9a6e","p":[[38.4,39.8],[38.9,45.0],[37.5,50.0],[33.0,50.6],[29.6,50.4],[30.5,47.6],[31.0,44.5],[33.0,40.7],[35.6,38.8]]},
+     "stops":[
+      {"pid":"susa","name":"수산 궁 · 느헤미야의 기도","en":"Susa","modern":"이란 슈시(Shush)","ll":[32.19,48.26],"lab":"r","ref":"느 1:1–2:8","summary":"아닥사스다 왕 20년(BC 445) 기슬르월, 예루살렘 성이 허물어졌다는 소식을 듣고 수일 동안 울며 금식했어요. 니산월에 왕의 허락과 조서를 받았어요.","extra":"왕 앞에서 '하늘의 하나님께 묵도하고'(2:4) 대답한 짧은 기도가 유명해요.","dict":"susa"},
+      {"pid":"beyond-river","name":"강 서편 총독들 (다메섹)","en":"Trans-Euphrates","modern":"시리아 다마스쿠스 일대(속주 중심지 추정)","ll":[33.513,36.292],"lab":"r","ref":"느 2:7–10","summary":"유브라데 강 서편 총독들에게 왕의 조서를 전했어요. 왕이 군대 장관과 마병을 보내 호위하게 했어요.","extra":"이 소식을 들은 호론 사람 산발랏과 암몬 사람 도비야가 몹시 근심했어요.","dict":"damascus","via":[[32.9,46.6],[32.54,44.42],[33.45,43.55],[34.55,40.89],[35.95,39.02],[36.2,37.16],[35.13,36.75]],"q":true},
+      {"pid":"jerusalem","name":"예루살렘 · 밤의 순찰","en":"Jerusalem","modern":"예루살렘(Jerusalem)","ll":[31.778,35.235],"lab":"l","ref":"느 2:11–18","summary":"사흘 뒤 밤에 몇 사람과 함께 골짜기 문으로 나가 무너진 성벽을 살폈어요. '자, 일어나 건축하자' 하니 백성이 힘을 내어 선한 일을 하려 했어요.","dict":"jerusalem","via":[[32.9,35.6]]},
+      {"pid":"jerusalem","name":"예루살렘 · 성벽 52일 완공","en":"Jerusalem","modern":"예루살렘(Jerusalem)","ll":[31.778,35.235],"lab":"l","ref":"느 4:17, 6:15–16","summary":"조롱과 위협 속에 한 손으로 일하고 한 손에는 병기를 잡았어요. 엘룰월 25일, 52일 만에 성벽이 완공됐어요.","extra":"'이 역사는 우리 하나님께서 이루신 것'임을 대적들도 알았어요(6:16).","dict":"jerusalem"},
+      {"pid":"jerusalem","name":"예루살렘 · 수문 앞 율법 낭독","en":"Jerusalem","modern":"예루살렘(Jerusalem)","ll":[31.778,35.235],"lab":"l","ref":"느 8:1–12","summary":"일곱째 달, 모든 백성이 수문 앞 광장에 모였고 에스라가 새벽부터 정오까지 율법책을 읽고 레위인들이 뜻을 풀어 주었어요.","extra":"'여호와로 인하여 기뻐하는 것이 너희의 힘이니라'(8:10). 이어 초막절을 지키고 언약을 갱신했어요(9–10장).","dict":"jerusalem"},
+      {"pid":"susa","name":"수산 궁 · 귀임","en":"Susa","modern":"이란 슈시(Shush)","ll":[32.19,48.26],"lab":"r","ref":"느 13:6","summary":"12년 총독 임기를 마치고 아닥사스다 왕 32년(BC 433)에 왕에게 돌아갔어요.","dict":"susa","via":[[33.51,36.29],[35.13,36.75],[36.2,37.16],[35.95,39.02],[34.55,40.89],[33.45,43.55],[32.54,44.42],[32.9,46.6]]},
+      {"pid":"jerusalem","name":"예루살렘 · 2차 개혁","en":"Jerusalem","modern":"예루살렘(Jerusalem)","ll":[31.778,35.235],"lab":"l","ref":"느 13:7–31","summary":"며칠 후 왕에게 말미를 얻어 다시 와서, 성전 방을 차지한 도비야를 내쫓고 안식일과 십일조, 통혼 문제를 바로잡았어요.","extra":"말라기 선지자도 비슷한 시기에 같은 죄들을 책망했어요.","dict":"jerusalem","gap":true}
+     ]}
+  ],
+  "regions": [
+    {"name":"앗수르","lat":36.9,"lng":42.2,"color":"#c0642b"},
+    {"name":"바벨론 (갈대아)","lat":31.6,"lng":45.6,"color":"#7a4fb0"},
+    {"name":"메대","lat":35.9,"lng":47.6,"color":"#2b7f8a"},
+    {"name":"엘람 · 바사","lat":31.2,"lng":49.0,"color":"#1f8a5b"},
+    {"name":"아람","lat":34.4,"lng":37.6,"color":"#2b7f8a"},
+    {"name":"유다","lat":31.35,"lng":34.6,"color":"#b0412f"},
+    {"name":"애굽","lat":29.9,"lng":31.3,"color":"#9b8a3c"}
+  ],
+  "water": [
+    {"name":"지중해","lat":33.6,"lng":32.3},
+    {"name":"페르시아만","lat":29.0,"lng":49.6},
+    {"name":"유브라데강","lat":34.9,"lng":41.4},
+    {"name":"티그리스강 (힛데겔)","lat":35.0,"lng":44.25},
+    {"name":"아라비아 사막","lat":31.6,"lng":39.8}
+  ]
+}
+</script>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+(function(){
+const DATA=JSON.parse(document.getElementById("data").textContent);
+const J=DATA.journeys;
+/* 모든 지점을 한 줄로 이어 이전/다음이 여행 사이를 자연스럽게 넘어가도록 */
+const ALL=[]; J.forEach((j,ji)=>j.stops.forEach((s,si)=>ALL.push({j:ji,i:si,s})));
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+const map=L.map("map",{zoomControl:false,minZoom:4,maxZoom:12,zoomSnap:.25});
+L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager_nolabels/{z}/{x}/{y}{r}.png",{
+  subdomains:"abcd",maxZoom:19,
+  attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+}).addTo(map);
+L.control.scale({position:"topleft",metric:true,imperial:false,maxWidth:120}).addTo(map);
+
+DATA.regions.forEach(r=>L.marker([r.lat,r.lng],{interactive:false,keyboard:false,icon:L.divIcon({className:"region-label",iconSize:[120,22],iconAnchor:[60,11],
+  html:`<b style="color:${r.color}">${esc(r.name)}</b>`})}).addTo(map));
+DATA.water.forEach(w=>L.marker([w.lat,w.lng],{interactive:false,keyboard:false,icon:L.divIcon({className:"water-label",iconSize:[110,18],iconAnchor:[55,9],html:esc(w.name)})}).addTo(map));
+
+/* 여행별 구간: 이전 지점 → (via…) → 이 지점 */
+const legs=J.map(j=>j.stops.slice(1).map((s,k)=>{
+  const pts=[j.stops[k].ll,...(s.via||[]),s.ll];
+  if(s.gap){ /* 이어진 이동이 아니라 다음 사건으로 넘어가는 구간 */
+    const line=L.polyline(pts,{color:"#8a806c",weight:1.5,dashArray:"1 6",lineCap:"round",opacity:.6,interactive:false});
+    return {casing:L.layerGroup(),line,gap:true};
+  }
+  const casing=L.polyline(pts,{color:"#fff",weight:7,opacity:.85,interactive:false,smoothFactor:1});
+  const line=L.polyline(pts,{color:j.color,weight:3.5,dashArray:"2 7",lineCap:"round",opacity:.9,interactive:false,smoothFactor:1});
+  return {casing,line};
+}));
+const realmLayer=L.layerGroup().addTo(map);
+const legLayer=L.layerGroup().addTo(map);
+const stopLayer=L.layerGroup().addTo(map);
+
+let cj=0, ci=0, showAll=false, timer=null, markers=[];
+function flat(){return ALL.findIndex(a=>a.j===cj&&a.i===ci);}
+
+function buildJourney(){
+  legLayer.clearLayers(); stopLayer.clearLayers(); realmLayer.clearLayers();
+  const rm=J[cj].realm;
+  if(rm){
+    realmLayer.addLayer(L.polygon(rm.p,{color:rm.c,weight:1.5,dashArray:"7 6",fillColor:rm.c,fillOpacity:.1,interactive:false,smoothFactor:1.5}));
+  }
+  J.forEach((j,ji)=>{
+    if(ji!==cj&&!showAll) return;
+    legs[ji].forEach(l=>{
+      if(ji===cj) legLayer.addLayer(l.casing);
+      legLayer.addLayer(l.line);
+    });
+  });
+  legs[cj].forEach(l=>l.line.bringToFront());
+  /* 같은 장소(pid)는 마커 하나에 번호를 함께 표시 (예: 안디옥 1·11) */
+  const j=J[cj], groups=new Map();
+  j.stops.forEach((s,i)=>{ if(!groups.has(s.pid)) groups.set(s.pid,{s,idx:[]}); groups.get(s.pid).idx.push(i); });
+  markers=[];
+  groups.forEach(({s,idx})=>{
+    const label=idx.map(i=>i+1).join("·"), w=idx.length>1?Math.max(44,label.length*8+14):30;
+    const m=L.marker(s.ll,{title:`${label}. ${s.name}`,zIndexOffset:1000,keyboard:true,
+      icon:L.divIcon({className:"stop-icon",iconSize:[w,30],iconAnchor:[w/2,15],
+        html:`<div class="stop${idx.length>1?" multi":""}" style="--c:${j.color}">${label}</div><div class="stop-label ${s.lab||""}">${esc(s.name.replace(/ [·(].*$/,""))}${s.q?" ?":""}</div>`})});
+    m.on("click",()=>{stopPlay();go(cj,idx.find(i=>i>=ci&&i!==ci)??idx[0]);});
+    m.idx=idx; stopLayer.addLayer(m); markers.push(m);
+  });
+  /* 탭 */
+  [...$("jtabs").children].forEach((b,k)=>{b.classList.toggle("on",k===cj);b.setAttribute("aria-selected",String(k===cj));});
+  const tb=$("jtabs").children[cj]; if(tb) $("jtabs").scrollLeft=tb.offsetLeft-12;
+  $("jMeta").textContent=`${j.name} · ${j.years} · ${j.ref} — ${j.intro}`;
+  $("eraLink").href="bible-map-eras.html#"+j.era;
+  $("list").innerHTML=`<h3>${esc(j.name)} · ${j.stops.length}지점</h3>`+j.stops.map((s,i)=>`<button data-i="${i}"><span class="n" style="background:${j.color}">${i+1}</span><span class="t">${esc(s.name)}<span class="s">${esc(s.ref)}</span></span></button>`).join("");
+}
+function paint(){
+  const j=J[cj];
+  markers.forEach(m=>{
+    const el=m.getElement(); if(!el) return;
+    const on=m.idx.includes(ci), vis=!on&&Math.min(...m.idx)<ci;
+    el.querySelector(".stop").classList.toggle("active",on);
+    el.querySelector(".stop").classList.toggle("visited",vis);
+    el.querySelector(".stop-label").classList.toggle("active",on);
+    m.setZIndexOffset(on?3000:1000);
+  });
+  legs[cj].forEach((l,k)=>{if(l.gap)return;const done=k<ci;l.line.setStyle({opacity:done?.95:.5,weight:done?4:3});});
+  J.forEach((jj,ji)=>{if(ji!==cj)legs[ji].forEach(l=>{if(!l.gap)l.line.setStyle({opacity:.3,weight:2.5});});});
+  [...$("list").querySelectorAll("button")].forEach((b,i)=>b.classList.toggle("on",i===ci));
+}
+function go(jIdx,i,opt={}){
+  const changed=jIdx!==cj||!markers.length;
+  cj=jIdx; ci=Math.max(0,Math.min(J[cj].stops.length-1,i));
+  if(changed) buildJourney();
+  const j=J[cj], s=j.stops[ci], f=flat();
+  $("badge").textContent=`${j.short} ${ci+1} / ${j.stops.length}`;
+  $("badge").style.color=j.color; $("badge").style.background="rgba(255,255,255,.92)";
+  $("cBar").style.width=((ci+1)/j.stops.length*100)+"%"; $("cBar").style.background=j.color;
+  $("prev").disabled=f===0; $("next").disabled=f===ALL.length-1;
+  $("prev").style.background=$("next").style.background=j.color;
+  $("next").textContent=ci===j.stops.length-1&&cj<J.length-1?`${J[cj+1].short} ›`:"›";
+  $("prev").textContent=ci===0&&cj>0?`‹ ${J[cj-1].short}`:"‹";
+  $("cName").textContent=s.name;
+  $("cNames").textContent=`${s.en} · 현 ${s.modern}${s.q?" · 위치 추정":""}`;
+  $("cVerse").innerHTML=`<span class="ref">${esc(s.ref)}</span>— ${esc(s.summary)}`;
+  $("cExtra").textContent=s.extra||""; $("cExtra").hidden=!s.extra;
+  const d=$("cDict"); d.hidden=!s.dict; if(s.dict) d.href="bible-map-places.html#place="+s.dict;
+  $("card").hidden=false;
+  paint();
+  if(changed&&!opt.noPan) fitJourney();
+  else if(!opt.noPan){
+    const z=Math.max(map.getZoom(),6.5);
+    map.flyTo(offsetCenter(s.ll,z),z,{duration:.8});
+  }
+  history.replaceState(null,"",`#${j.id}-${ci+1}`);
+}
+const wide=()=>innerWidth>=900;
+function offsetCenter(ll,z){
+  const shown=!$("card").hidden;
+  const shift=shown?(wide()?[-215,0]:[0,$("card").offsetHeight/2]):[0,0];
+  return map.unproject(map.project(ll,z).add(shift),z);
+}
+function fitJourney(){
+  const j=J[cj], pts=[];
+  j.stops.forEach(s=>{pts.push(s.ll);(s.via||[]).forEach(v=>pts.push(v));});
+  const shown=!$("card").hidden;
+  const pl=wide()&&shown?430:20, pb=!wide()&&shown?$("card").offsetHeight+24:20;
+  map.fitBounds(L.latLngBounds(pts),{paddingTopLeft:[pl,30],paddingBottomRight:[wide()?150:64,pb]});
+}
+function stopPlay(){clearInterval(timer);timer=null;$("play").textContent="▶ 재생";}
+function step(d){const f=flat()+d; if(f<0||f>=ALL.length) return; go(ALL[f].j,ALL[f].i);}
+
+/* 탭 */
+$("jtabs").innerHTML=J.map((j,k)=>`<button role="tab" data-k="${k}" style="--c:${j.color}"><i></i>${esc(j.short)}<span>${esc(j.years.replace(/년.*$/,""))}</span></button>`).join("");
+$("jtabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b){stopPlay();go(+b.dataset.k,0);}});
+$("list").addEventListener("click",e=>{const b=e.target.closest("button");if(b){stopPlay();go(cj,+b.dataset.i);if(innerWidth<700)$("list").hidden=true;}});
+$("prev").onclick=()=>{stopPlay();step(-1)};
+$("next").onclick=()=>{stopPlay();step(1)};
+$("play").onclick=()=>{
+  if(timer){stopPlay();return;}
+  if(ci===J[cj].stops.length-1) go(cj,0);
+  $("play").textContent="❚❚ 정지";
+  timer=setInterval(()=>{if(ci>=J[cj].stops.length-1){stopPlay();return;}go(cj,ci+1);},3200);
+};
+$("cClose").onclick=()=>{stopPlay();$("card").hidden=true;};
+$("zin").onclick=()=>map.zoomIn();
+$("zout").onclick=()=>map.zoomOut();
+$("btnList").onclick=()=>{$("list").hidden=!$("list").hidden;};
+$("btnFit").onclick=fitJourney;
+$("btnAll").onclick=e=>{showAll=!showAll;e.currentTarget.classList.toggle("off",!showAll);buildJourney();paint();};
+document.addEventListener("keydown",e=>{
+  if(e.key==="ArrowRight"){stopPlay();step(1);} else if(e.key==="ArrowLeft"){stopPlay();step(-1);}
+});
+const declutter=()=>$("map").classList.toggle("far",map.getZoom()<6.25);
+map.on("zoomend",declutter);
+map.on("zoomend moveend",paint);
+
+/* 시작: #babylon-5 (바벨론 포로 5번째 지점), #return1 같은 해시 */
+const h=/^#([a-z0-9]+)(?:-(\d+))?$/.exec(location.hash);
+const hj=h?J.findIndex(j=>j.id===h[1]):-1;
+const sj=Math.max(0,hj), si=hj>=0&&h[2]?Math.max(1,+h[2])-1:0;
+go(sj,si,{noPan:true}); fitJourney(); declutter();
+if(hj>=0&&h[2]){const s=J[cj].stops[ci];setTimeout(()=>map.setView(offsetCenter(s.ll,7),7),50);}
+/* 같은 페이지에서 해시만 바뀐 경우(예: 지명 사전 링크) */
+addEventListener("hashchange",()=>{const m=/^#([a-z0-9]+)(?:-(\d+))?$/.exec(location.hash);const k=m?J.findIndex(j=>j.id===m[1]):-1;if(k>=0){stopPlay();go(k,m[2]?+m[2]-1:0);}});
+})();
+</script>
+</body>
+</html>
