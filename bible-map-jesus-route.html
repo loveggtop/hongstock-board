@@ -76,6 +76,8 @@ body{font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif
 .nav button{flex:1;height:44px;border:0;border-radius:12px;background:var(--route);color:#fff;font-size:1.05rem;font-weight:800;cursor:pointer}
 .nav button:disabled{opacity:.35;cursor:default}
 .nav button.play{flex:0 0 64px;background:#4a4337;font-size:.8rem}
+.dict{display:inline-block;margin-top:8px;color:#e8cf8a;font-size:.86rem;font-weight:800;text-decoration:none;border-bottom:1px dashed rgba(232,207,138,.5)}
+.dict:hover{color:#fff}
 .progress{height:4px;border-radius:2px;background:rgba(255,255,255,.12);margin-top:10px;overflow:hidden}
 .progress i{display:block;height:100%;background:#9fc0ea;transition:width .3s}
 
@@ -101,6 +103,8 @@ body{font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif
 }
 @media (max-width:520px){
   .ttl{font-size:.92rem}
+  .ttl .pre{display:none}
+  .topbar .back{padding:6px 9px;font-size:.78rem}
   .card{padding:12px 13px}
   .card h2{font-size:1.08rem}
   .verse{font-size:.9rem}
@@ -112,9 +116,10 @@ body{font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif
   <header class="topbar">
     <a class="back" href="bible66-biblical-background.html">← 성경 66권</a>
     <div class="titlebox">
-      <div class="ttl">지도로 보는 바이블 · <b>예수님의 공생애 동선</b></div>
+      <div class="ttl"><span class="pre">지도로 보는 바이블 · </span><b>예수님의 공생애 동선</b></div>
       <div class="meta">갈릴리 · 사마리아 · 유대 — 12개 지점을 순서대로 따라가 보세요 (약 AD 27–30)</div>
     </div>
+    <a class="back" href="bible-map-paul-journeys.html" title="다른 동선 지도로">바울 여행 ›</a>
   </header>
   <div class="stage">
     <div id="map" role="application" aria-label="예수 공생애 동선 지도"></div>
@@ -135,6 +140,7 @@ body{font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif
       <div class="names" id="cNames"></div>
       <p class="verse" id="cVerse"></p>
       <p class="extra" id="cExtra"></p>
+      <a class="dict" id="cDict" hidden>📖 지명 사전에서 자세히 보기 ›</a>
       <div class="nav" id="cNav">
         <button id="prev" aria-label="이전 지점">‹</button>
         <button id="play" class="play" aria-label="자동 재생">▶ 재생</button>
@@ -187,15 +193,15 @@ body{font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif
      "extra":"요 19–20 — 골고다에서 '다 이루었다' 하시고, 사흘 만에 빈 무덤으로 부활하셨어요."}
   ],
   "places": [
-    {"name":"베들레헴","en":"Bethlehem","modern":"팔레스타인 베들레헴","lat":31.7054,"lng":35.2024,"ref":"눅 2:1–7","summary":"다윗의 동네. 예수님이 태어나신 곳이에요."},
-    {"name":"나인","en":"Nain","modern":"이스라엘 나인(Nein)","lat":32.6330,"lng":35.3480,"ref":"눅 7:11–17","summary":"과부의 외아들 장례 행렬을 멈추시고 청년을 살리셨어요."},
+    {"name":"베들레헴","dict":"bethlehem","en":"Bethlehem","modern":"팔레스타인 베들레헴","lat":31.7054,"lng":35.2024,"ref":"눅 2:1–7","summary":"다윗의 동네. 예수님이 태어나신 곳이에요."},
+    {"name":"나인","dict":"nain","en":"Nain","modern":"이스라엘 나인(Nein)","lat":32.6330,"lng":35.3480,"ref":"눅 7:11–17","summary":"과부의 외아들 장례 행렬을 멈추시고 청년을 살리셨어요."},
     {"name":"막달라","en":"Magdala","modern":"이스라엘 미그달(Migdal)","lat":32.8250,"lng":35.5160,"ref":"눅 8:2","summary":"일곱 귀신에서 놓임 받은 막달라 마리아의 고향."},
     {"name":"고라신","en":"Chorazin","modern":"이스라엘 코라짐(Korazim) 유적","lat":32.9110,"lng":35.5640,"ref":"마 11:21","summary":"많은 기적을 보고도 회개하지 않아 책망받은 성읍."},
     {"name":"거라사(쿠르시)","en":"Gergesa / Kursi","modern":"이스라엘 쿠르시(Kursi) 유적","lat":32.8256,"lng":35.6503,"ref":"막 5:1–20","summary":"군대 귀신 들린 사람을 고치시고 귀신들이 돼지 떼에 들어간 곳."},
     {"name":"디베랴","en":"Tiberias","modern":"이스라엘 티베리아(Tiberias)","lat":32.7940,"lng":35.5310,"ref":"요 6:23","summary":"헤롯 안디바가 세운 갈릴리 수도. 갈릴리 바다를 '디베랴 바다'로도 불렀어요."},
-    {"name":"엠마오","en":"Emmaus","modern":"이스라엘 라트룬(Latrun) 부근(전승)","lat":31.8390,"lng":34.9900,"ref":"눅 24:13–35","summary":"부활하신 주님이 두 제자와 함께 걸으며 성경을 풀어 주신 길."},
+    {"name":"엠마오","dict":"emmaus","en":"Emmaus","modern":"이스라엘 라트룬(Latrun) 부근(전승)","lat":31.8390,"lng":34.9900,"ref":"눅 24:13–35","summary":"부활하신 주님이 두 제자와 함께 걸으며 성경을 풀어 주신 길."},
     {"name":"에브라임","en":"Ephraim","modern":"팔레스타인 타이베(Taybeh) 추정","lat":31.9540,"lng":35.3000,"ref":"요 11:54","summary":"나사로 사건 후 제자들과 잠시 물러나 머무신 광야 가까운 마을."},
-    {"name":"가이사랴","en":"Caesarea Maritima","modern":"이스라엘 케이사리아(Caesarea)","lat":32.5000,"lng":34.8920,"ref":"행 10:1","summary":"로마 총독이 머문 해안 행정 도시. 훗날 고넬료가 복음을 받은 곳."}
+    {"name":"가이사랴","dict":"caesarea","en":"Caesarea Maritima","modern":"이스라엘 케이사리아(Caesarea)","lat":32.5000,"lng":34.8920,"ref":"행 10:1","summary":"로마 총독이 머문 해안 행정 도시. 훗날 고넬료가 복음을 받은 곳."}
   ],
   "regions": [
     {"name":"갈릴리","sub":"헤롯 안디바 분봉왕","lat":32.80,"lng":35.36,"color":"#2b5d9c"},
@@ -219,6 +225,7 @@ body{font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif
 (function(){
 const DATA=JSON.parse(document.getElementById("data").textContent);
 const R=DATA.route, N=R.length;
+const DICT_IDS=new Set(["nazareth","jordan","cana","sychar","capernaum","bethsaida","caesarea-philippi","tabor","jericho","bethany","jerusalem"]);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
@@ -290,6 +297,9 @@ function fill(o){
   $("cNames").textContent=`${o.en} · 현 ${o.modern}`;
   $("cVerse").innerHTML=`<span class="ref">${esc(o.ref)}</span>— ${esc(o.summary)}`;
   $("cExtra").textContent=o.extra||""; $("cExtra").hidden=!o.extra;
+  /* 지명 사전(bible-map-places.html) 연결: 동선 지점은 id가 사전 id와 같고, 기타 지명은 dict 필드 */
+  const did=o.dict||(DICT_IDS.has(o.id)?o.id:null);
+  $("cDict").hidden=!did; if(did) $("cDict").href="bible-map-places.html#place="+did;
   $("card").hidden=false;
 }
 function go(i,opt={}){

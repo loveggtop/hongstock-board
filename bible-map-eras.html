@@ -62,6 +62,10 @@ body{font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif
 .ec-head .ttl{font-weight:800;font-size:.92rem;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ec-head .chev{color:var(--sub);font-size:.8rem}
 .ec-body{margin-top:8px;font-size:.86rem;line-height:1.6;color:#4a4236}
+.ec-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ec-links a{display:inline-flex;align-items:center;gap:4px;font-size:.8rem;font-weight:800;padding:5px 11px;border-radius:999px;background:var(--accent);color:#fff;text-decoration:none}
+.pp .dl{display:inline-block;margin-top:8px;font-size:.8rem;font-weight:800;color:#2b5d9c;text-decoration:none}
+.pp .dl:hover{text-decoration:underline}
 .ec-legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .ec-legend span{display:inline-flex;align-items:center;gap:5px;font-size:.74rem;padding:3px 8px;border-radius:999px;background:#fff;border:1px solid var(--line);cursor:pointer}
 .ec-legend i{width:12px;height:9px;border-radius:2px;border:1.5px dashed currentColor;display:inline-block}
@@ -135,7 +139,7 @@ body{font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif
     </div>
     <section class="era-card" id="eraCard">
       <div class="ec-head" id="ecHead"><span class="pill" id="ecPill"></span><span class="ttl" id="ecTtl"></span><span class="chev" id="ecChev">접기 ▾</span></div>
-      <div class="ec-body"><p id="ecText"></p><div class="ec-legend" id="ecLegend"></div></div>
+      <div class="ec-body"><p id="ecText"></p><div class="ec-links" id="ecLinks" hidden></div><div class="ec-legend" id="ecLegend"></div></div>
     </section>
   </div>
 </div>
@@ -488,6 +492,11 @@ const ERAS=[
  ]}
 ];
 
+/* 지명 → 지명 사전(bible-map-places.html) id. 지명을 누르면 팝업에 '지명 사전' 링크가 나와요 */
+const DICT={"가나":"cana","가버나움":"capernaum","가이사랴":"caesarea","가이사랴 빌립보":"caesarea-philippi","갈멜 산":"carmel","고린도":"corinth","고센":"goshen","나사렛":"nazareth","나인":"nain","느보 산":"nebo","니느웨":"nineveh","다메섹":"damascus","다볼 산":"tabor","다소":"tarsus","단":"dan","데살로니가":"thessalonica","두로":"tyre","로마":"rome","멜리데":"malta","므깃도":"megiddo","바벨":"babel","바벨론":"babylon","바보":"cyprus","밧모":"patmos","베다니":"bethany","베들레헴":"bethlehem","벧엘":"bethel","벳새다":"bethsaida","브엘세바":"beersheba","빌립보":"philippi","사마리아":"samaria","세겜":"shechem","수가":"sychar","수산":"susa","시내 산":"sinai","시돈":"sidon","실로":"shiloh","아덴":"athens","아라랏 산":"ararat","안디옥":"antioch","에베소":"ephesus","엠마오":"emmaus","여리고":"jericho","예루살렘":"jerusalem","요단강 세례터":"jordan","욥바":"joppa","우르":"ur","하란":"haran","헤브론":"hebron","헤브론 (마므레)":"hebron","홍해를 건넌 곳":"red-sea"};
+/* 시대 카드에 붙는 동선 지도 링크 */
+const ROUTE_LINKS={jesus:[["🧭 예수님의 공생애 동선 따라가기 ›","bible-map-jesus-route.html"]],church:[["⛵ 바울의 전도여행 동선 따라가기 ›","bible-map-paul-journeys.html"]]};
+
 /* ────────────── 지도 ────────────── */
 const map=L.map("map",{zoomControl:false,worldCopyJump:false,minZoom:4,maxZoom:12,zoomSnap:.25});
 L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager_nolabels/{z}/{x}/{y}{r}.png",{
@@ -529,7 +538,7 @@ function drawEra(i,animate){
     const [n,lat,lng,kind,modern,note,ref]=p;
     const m=L.marker([lat,lng],{icon:pinIcon(kind),title:n,riseOnHover:true,zIndexOffset:kind==="cap"?1000:kind==="minor"?0:500});
     m.bindTooltip(esc(n)+(kind==="q"?" ?":""),{permanent:true,direction:"bottom",offset:[0,kind==="cap"?10:5],className:"pl"+(kind==="cap"?" cap":kind==="minor"?" minor":"")});
-    m.bindPopup(`<div class="pp"><h4>${esc(n)}</h4><div class="m">현 ${esc(modern)}${kind==="q"?" · 위치 추정":""}</div>${esc(note)}${ref?`<div class="v">📖 ${esc(ref)}</div>`:""}</div>`,{maxWidth:240,autoPanPaddingTopLeft:L.point(document.querySelector('.timeline').offsetWidth+8,40),autoPanPaddingBottomRight:L.point(60,20)});
+    m.bindPopup(`<div class="pp"><h4>${esc(n)}</h4><div class="m">현 ${esc(modern)}${kind==="q"?" · 위치 추정":""}</div>${esc(note)}${ref?`<div class="v">📖 ${esc(ref)}</div>`:""}${DICT[n]?`<a class="dl" href="bible-map-places.html#place=${DICT[n]}">지명 사전에서 자세히 보기 ›</a>`:""}</div>`,{maxWidth:240,autoPanPaddingTopLeft:L.point(document.querySelector('.timeline').offsetWidth+8,40),autoPanPaddingBottomRight:L.point(60,20)});
     placeLayer.addLayer(m);
   });
 
@@ -539,6 +548,8 @@ function drawEra(i,animate){
   document.getElementById("ecPill").textContent=e.name+" 시대";
   document.getElementById("ecTtl").textContent=e.years;
   document.getElementById("ecText").textContent=e.summary;
+  const rl=ROUTE_LINKS[e.id]||[], el=document.getElementById("ecLinks");
+  el.innerHTML=rl.map(([t,h])=>`<a href="${h}">${esc(t)}</a>`).join(""); el.hidden=!rl.length;
   const lg=document.getElementById("ecLegend"); lg.innerHTML="";
   e.regions.forEach((r,ri)=>{
     const s=document.createElement("span"); s.style.color=r.c; s.innerHTML=`<i></i><b style="color:var(--ink);font-weight:600">${esc(r.n)}</b>`;

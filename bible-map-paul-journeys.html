@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>지도로 보는 바이블 — 바울 전도여행 동선</title>
+<meta name="description" content="수리아 안디옥에서 로마까지, 사도 바울의 1·2·3차 전도여행과 로마행 길을 번호 순서대로 지도 위에서 따라가 보는 페이지.">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<style>
+:root{
+  --bg:#f3efe6; --panel:#fbf8f0; --ink:#2f2a22; --sub:#7a6e5a; --line:#e2d8c2;
+  --accent:#c0392b; --gold:#c9a24b; --chip:#2f2a22; --chip-ink:#fbf8f0;
+  --route:#2b5d9c; --route-soft:#9bb7da; --place:#1f8a5b; --water:#3d7fb5;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;background:var(--bg);color:var(--ink);overflow:hidden}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+
+/* 상단 바 */
+.topbar{position:relative;z-index:500;background:var(--panel);border-bottom:1px solid var(--line);padding:10px 14px 8px;display:flex;align-items:flex-start;gap:10px}
+.back{flex:0 0 auto;text-decoration:none;color:var(--sub);font-size:.82rem;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:#fff;white-space:nowrap}
+.titlebox{flex:1;min-width:0}
+.ttl{font-size:1rem;font-weight:800;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ttl b{color:var(--route)}
+.meta{font-size:.78rem;color:var(--sub);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 지도 */
+.stage{position:relative;flex:1;min-height:0}
+#map{position:absolute;inset:0;background:#cfe0e6;z-index:0}
+.leaflet-container{font-family:inherit}
+
+/* 우측 버튼 */
+.fab{position:absolute;right:12px;top:12px;z-index:600;display:flex;flex-direction:column;gap:8px}
+.fab button{width:44px;height:44px;border-radius:12px;border:0;background:var(--chip);color:var(--chip-ink);font-size:1.35rem;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.25);display:grid;place-items:center}
+.fab button.small{font-size:.66rem;font-weight:800;line-height:1.15}
+.fab button.off{background:#fff;color:var(--sub);border:1px solid var(--line)}
+
+/* 번호 마커 */
+.stop-icon{background:none;border:0}
+.stop{width:30px;height:30px;border-radius:50%;background:var(--c,var(--route));color:#fff;font-weight:800;font-size:.88rem;display:grid;place-items:center;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .2s,background .2s;cursor:pointer}
+.stop.visited{filter:saturate(.55) brightness(1.15)}
+.stop.multi{width:44px;border-radius:15px;font-size:.8rem}
+.stop.active{filter:none;background:var(--accent);transform:scale(1.28);box-shadow:0 0 0 6px rgba(192,57,43,.22),0 2px 8px rgba(0,0,0,.4)}
+.stop-label{position:absolute;left:50%;top:33px;transform:translateX(-50%);white-space:nowrap;font-weight:800;font-size:.86rem;color:var(--ink);text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;pointer-events:none}
+.stop-label.active{color:var(--accent)}
+.stop-label.r{left:36px;top:5px;transform:none}
+.stop-label.l{left:auto;right:36px;top:5px;transform:none}
+#map.far .stop-label.r,#map.far .stop-label.l{top:6px}
+
+/* 일반 지명 마커 */
+.place-icon{background:none;border:0}
+.pdot{width:12px;height:12px;border-radius:50%;background:var(--place);border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.35);cursor:pointer}
+.plabel{position:absolute;left:50%;top:13px;transform:translateX(-50%);white-space:nowrap;font-size:.76rem;font-weight:700;color:#3e463d;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;pointer-events:none}
+
+/* 지역/물 라벨 */
+.region-label{background:none;border:0;text-align:center;white-space:nowrap;pointer-events:none}
+.region-label b{display:block;font-size:.95rem;letter-spacing:.06em;text-shadow:0 0 4px #fff,0 0 4px #fff}
+.region-label span{display:block;font-size:.68rem;color:var(--sub);text-shadow:0 0 3px #fff,0 0 3px #fff}
+.water-label{background:none;border:0;white-space:nowrap;font-style:italic;font-size:.8rem;color:var(--water);text-shadow:0 0 3px #e8f1f6,0 0 3px #e8f1f6;pointer-events:none;text-align:center}
+
+/* 하단 카드 */
+.card{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100% - 24px));z-index:700;background:rgba(36,32,27,.94);color:#f4efe4;border-radius:18px;padding:14px 16px 14px;box-shadow:0 12px 32px rgba(0,0,0,.35);backdrop-filter:blur(6px)}
+.card[hidden]{display:none}
+.card-head{display:flex;align-items:center;gap:10px}
+.badge{flex:0 0 auto;font-weight:800;font-size:.86rem;color:#9fc0ea;background:rgba(159,192,234,.14);border-radius:8px;padding:4px 9px}
+.badge.place{color:#9ed8b8;background:rgba(158,216,184,.14)}
+.card h2{font-size:1.2rem;font-weight:800;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.close{flex:0 0 auto;background:none;border:0;color:#bdb3a2;font-size:1.3rem;cursor:pointer;width:32px;height:32px;border-radius:8px}
+.close:hover{background:rgba(255,255,255,.08)}
+.names{font-size:.84rem;color:#cfc6b6;margin-top:6px}
+.verse{margin-top:8px;font-size:.95rem;line-height:1.55}
+.verse .ref{color:#e8cf8a;font-weight:800;margin-right:4px}
+.extra{margin-top:6px;font-size:.82rem;color:#bdb3a2;line-height:1.5}
+.nav{display:flex;gap:10px;margin-top:12px}
+.nav button{flex:1;height:44px;border:0;border-radius:12px;background:var(--route);color:#fff;font-size:1.05rem;font-weight:800;cursor:pointer}
+.nav button:disabled{opacity:.35;cursor:default}
+.nav button.play{flex:0 0 64px;background:#4a4337;font-size:.8rem}
+.progress{height:4px;border-radius:2px;background:rgba(255,255,255,.12);margin-top:10px;overflow:hidden}
+.progress i{display:block;height:100%;background:#9fc0ea;transition:width .3s}
+
+/* 목록 패널 */
+.list{position:absolute;right:66px;top:12px;z-index:650;width:min(300px,calc(100% - 90px));max-height:calc(100% - 200px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 26px rgba(0,0,0,.2);padding:6px}
+.list[hidden]{display:none}
+.list h3{font-size:.78rem;color:var(--sub);padding:8px 10px 4px}
+.list button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:10px;cursor:pointer;font:inherit;color:var(--ink)}
+.list button:hover,.list button.on{background:#efe6d2}
+.list .n{flex:0 0 24px;height:24px;border-radius:50%;background:var(--route);color:#fff;font-size:.76rem;font-weight:800;display:grid;place-items:center}
+.list .t{font-size:.9rem;font-weight:700}
+.list .s{display:block;font-size:.74rem;color:var(--sub);font-weight:400}
+
+.leaflet-control-scale{margin-left:12px!important;margin-top:10px!important}
+.leaflet-control-scale-line{background:rgba(251,248,240,.85);border-color:var(--ink);color:var(--ink)}
+.leaflet-control-attribution{font-size:.62rem}
+/* 축소 시 라벨 정리 */
+#map.far .stop-label:not(.active){font-size:.7rem;top:27px}
+#map.far .plabel,#map.far .region-label span{display:none}
+#map.far .stop{width:24px;height:24px;font-size:.74rem;margin:3px}
+#map.far .stop.multi{width:36px;font-size:.68rem}
+@media (min-width:900px){
+  .card{left:16px;transform:none;width:400px}
+}
+@media (max-width:520px){
+  .ttl{font-size:.92rem}
+  .ttl .pre{display:none}
+  .topbar .back{padding:6px 9px;font-size:.78rem}
+  .card{padding:12px 13px}
+  .card h2{font-size:1.08rem}
+  .verse{font-size:.9rem}
+}
+
+/* 여행 탭 */
+.jtabs{position:relative;z-index:500;display:flex;gap:6px;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.jtabs::-webkit-scrollbar{display:none}
+.jtabs button{flex:0 0 auto;display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:.86rem;font-weight:800;cursor:pointer}
+.jtabs button i{width:14px;height:0;border-top:3px dotted var(--c)}
+.jtabs button span{font-size:.72rem;font-weight:600;color:var(--sub)}
+.jtabs button.on{background:var(--c);border-color:var(--c);color:#fff}
+.jtabs button.on i{border-top-color:#fff}
+.jtabs button.on span{color:rgba(255,255,255,.85)}
+.meta{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.dict{display:inline-block;margin-top:8px;color:#e8cf8a;font-size:.86rem;font-weight:800;text-decoration:none;border-bottom:1px dashed rgba(232,207,138,.5)}
+.dict:hover{color:#fff}
+.region-label b{font-size:.9rem}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <a class="back" href="bible66-biblical-background.html">← 성경 66권</a>
+    <div class="titlebox">
+      <div class="ttl"><span class="pre">지도로 보는 바이블 · </span><b>바울의 전도여행</b></div>
+      <div class="meta" id="jMeta">1·2·3차 전도여행과 로마행 — 번호를 따라 이전·다음으로 넘겨 보세요</div>
+    </div>
+    <a class="back" href="bible-map-jesus-route.html" title="다른 동선 지도로">예수 동선 ›</a>
+  </header>
+  <nav class="jtabs" id="jtabs" aria-label="여행 선택"></nav>
+  <div class="stage">
+    <div id="map" role="application" aria-label="바울 전도여행 동선 지도"></div>
+    <div class="fab">
+      <button id="zin" title="확대" aria-label="확대">＋</button>
+      <button id="zout" title="축소" aria-label="축소">－</button>
+      <button id="btnList" title="이번 여행 목록" aria-label="이번 여행 목록">☰</button>
+      <button id="btnFit" class="small" title="이번 여행 전체 보기">전체<br>보기</button>
+      <button id="btnAll" class="small off" title="다른 여행 경로 함께 보기">모든<br>여행</button>
+    </div>
+    <nav class="list" id="list" hidden aria-label="여행 지점 목록"></nav>
+    <section class="card" id="card" aria-live="polite">
+      <div class="card-head">
+        <span class="badge" id="badge">1차 1 / 11</span>
+        <h2 id="cName"></h2>
+        <button class="close" id="cClose" aria-label="카드 닫기">✕</button>
+      </div>
+      <div class="names" id="cNames"></div>
+      <p class="verse" id="cVerse"></p>
+      <p class="extra" id="cExtra"></p>
+      <a class="dict" id="cDict" hidden>📖 지명 사전에서 자세히 보기 ›</a>
+      <div class="nav" id="cNav">
+        <button id="prev" aria-label="이전 지점">‹</button>
+        <button id="play" class="play" aria-label="자동 재생">▶ 재생</button>
+        <button id="next" aria-label="다음 지점">›</button>
+      </div>
+      <div class="progress" id="cProg"><i id="cBar"></i></div>
+    </section>
+  </div>
+</div>
+
+<!-- 데이터: 여행별 지점 (좌표는 전통적 비정 위치 기준의 근사값)
+     via: 이전 지점에서 이 지점으로 올 때 거쳐 간 곳(번호 없이 경로만) · dict: 지명 사전(bible-map-places.html) id -->
+<script type="application/json" id="data">
+{
+  "journeys": [
+    {"id":"j1","short":"1차","name":"1차 전도여행","years":"AD 46–48년경","ref":"행 13–14장","color":"#2b5d9c",
+     "intro":"바나바와 함께 구브로와 갈라디아 남부 도시들을 돌며 이방인에게 복음의 문을 열었어요.",
+     "stops":[
+      {"pid":"antioch","name":"수리아 안디옥","en":"Antioch of Syria","modern":"튀르키예 안타키아(Antakya)","ll":[36.20,36.16],"lab":"r","dict":"antioch",
+       "ref":"행 13:1–3","summary":"금식하며 기도할 때 성령께서 '바나바와 사울을 따로 세우라' 하셔서 안수하고 보냈어요.",
+       "extra":"행 11:26 — 제자들이 처음으로 '그리스도인'이라 불린 곳. 세 번의 여행 모두 이곳에서 출발해요."},
+      {"pid":"seleucia","name":"실루기아","en":"Seleucia Pieria","modern":"튀르키예 사만다으(Samandağ) 부근","ll":[36.12,35.93],"lab":"l",
+       "ref":"행 13:4","summary":"안디옥의 외항. 성령의 보내심을 받아 여기서 배를 타고 구브로로 건너갔어요."},
+      {"pid":"salamis","name":"살라미","en":"Salamis","modern":"북키프로스 파마구스타(Famagusta) 북쪽 유적","ll":[35.18,33.90],"lab":"r","dict":"cyprus",
+       "ref":"행 13:5","summary":"구브로 섬 동쪽 항구. 유대인의 여러 회당에서 하나님의 말씀을 전했어요.",
+       "extra":"구브로는 바나바의 고향(행 4:36). 마가 요한이 수행원으로 함께했어요."},
+      {"pid":"paphos","name":"바보","en":"Paphos","modern":"키프로스 파포스(Paphos)","ll":[34.76,32.42],"lab":"l","dict":"cyprus",
+       "ref":"행 13:6–12","summary":"마술사 엘루마를 꾸짖자 눈이 멀었고, 총독 서기오 바울이 주의 가르침을 듣고 믿었어요.",
+       "extra":"이때부터 '사울'이 '바울'로 불리고(13:9), 일행의 이름도 '바울과 그 일행'으로 바뀌어요."},
+      {"pid":"perga","name":"버가","en":"Perga","modern":"튀르키예 안탈리아 동쪽 페르게(Perge) 유적","ll":[36.96,30.85],"lab":"r",
+       "ref":"행 13:13","summary":"밤빌리아의 버가에 이르렀을 때 마가 요한이 일행을 떠나 예루살렘으로 돌아갔어요.",
+       "extra":"이 일로 훗날 2차 여행을 앞두고 바울과 바나바가 갈라서게 돼요(행 15:37–39)."},
+      {"pid":"pisidian-antioch","name":"비시디아 안디옥","en":"Pisidian Antioch","modern":"튀르키예 얄바치(Yalvaç) 부근","ll":[38.30,31.19],"lab":"r",
+       "ref":"행 13:14–52","summary":"안식일 회당에서 첫 설교를 했어요. 유대인들이 거부하자 '이제 이방인에게로 향하노라' 선언했어요.",
+       "extra":"행 13:48 — 영생을 주시기로 작정된 자는 다 믿더라."},
+      {"pid":"iconium","name":"이고니온","en":"Iconium","modern":"튀르키예 코니아(Konya)","ll":[37.87,32.49],"lab":"r",
+       "ref":"행 14:1–6","summary":"많은 사람이 믿었지만, 돌로 치려는 움직임을 알고 루가오니아의 성들로 피했어요."},
+      {"pid":"lystra","name":"루스드라","en":"Lystra","modern":"튀르키예 하툰사라이(Hatunsaray) 부근","ll":[37.58,32.45],"lab":"l",
+       "ref":"행 14:8–20","summary":"나면서 걷지 못한 사람을 일으키자 사람들이 신으로 섬기려 했고, 뒤이어 바울은 돌에 맞아 쓰러졌어요.",
+       "extra":"죽은 줄 알았던 바울이 일어나 이튿날 더베로 떠났어요. 디모데의 고향이기도 해요(행 16:1)."},
+      {"pid":"derbe","name":"더베","en":"Derbe","modern":"튀르키예 카라만(Karaman) 북동쪽 유적","ll":[37.35,33.25],"lab":"r",
+       "ref":"행 14:20–21","summary":"복음을 전해 많은 제자를 얻은 1차 여행의 가장 먼 지점이에요."},
+      {"pid":"attalia","name":"앗달리아","en":"Attalia","modern":"튀르키예 안탈리아(Antalya)","ll":[36.89,30.70],"lab":"l",
+       "via":[[37.58,32.45],[37.87,32.49],[38.30,31.19],[36.96,30.85]],
+       "ref":"행 14:21–25","summary":"왔던 길(루스드라·이고니온·비시디아 안디옥·버가)을 되짚으며 교회마다 장로를 세우고 이 항구에서 배를 탔어요.",
+       "extra":"행 14:22 — '우리가 하나님의 나라에 들어가려면 많은 환난을 겪어야 할 것이라.'"},
+      {"pid":"antioch","name":"수리아 안디옥 (귀환)","en":"Antioch of Syria","modern":"튀르키예 안타키아(Antakya)","ll":[36.20,36.16],"dict":"antioch",
+       "ref":"행 14:26–28","summary":"교회를 모아 하나님이 이방인에게 믿음의 문을 여신 것을 보고하고 오래 머물렀어요.",
+       "extra":"이어서 할례 문제를 다룬 예루살렘 공의회(행 15장)가 열려요."}
+     ]},
+    {"id":"j2","short":"2차","name":"2차 전도여행","years":"AD 49–52년경","ref":"행 15:36–18:22","color":"#1f8a5b",
+     "intro":"실라와 함께 떠나 디모데를 얻고, 마게도냐 환상을 따라 처음으로 유럽(빌립보·데살로니가·고린도)에 복음을 전했어요.",
+     "stops":[
+      {"pid":"antioch","name":"수리아 안디옥","en":"Antioch of Syria","modern":"튀르키예 안타키아(Antakya)","ll":[36.20,36.16],"lab":"r","dict":"antioch",
+       "ref":"행 15:36–41","summary":"마가 문제로 바나바와 갈라선 뒤, 실라를 택해 수리아와 길리기아로 다니며 교회들을 굳게 했어요."},
+      {"pid":"derbe","name":"더베","en":"Derbe","modern":"튀르키예 카라만(Karaman) 북동쪽 유적","ll":[37.35,33.25],"lab":"r",
+       "via":[[36.92,34.90],[37.30,34.75]],
+       "ref":"행 16:1","summary":"고향 다소가 있는 길리기아를 지나 길리기아 관문을 넘어 1차 여행 때 세운 교회를 다시 찾았어요."},
+      {"pid":"lystra","name":"루스드라","en":"Lystra","modern":"튀르키예 하툰사라이(Hatunsaray) 부근","ll":[37.58,32.45],"lab":"l",
+       "ref":"행 16:1–5","summary":"평판 좋은 제자 디모데를 만나 동역자로 데려갔어요.",
+       "extra":"교회들이 믿음이 더 굳건해지고 수가 날마다 늘었어요(16:5)."},
+      {"pid":"troas","name":"드로아","en":"Troas","modern":"튀르키예 에스키 스탄불(Eski Stambul) 유적","ll":[39.75,26.16],"lab":"r",
+       "via":[[37.87,32.49],[38.30,31.19],[39.40,30.50],[39.90,28.60]],
+       "ref":"행 16:6–10","summary":"성령이 아시아와 비두니아로 가는 길을 막으셨고, 밤에 '마게도냐로 건너와서 우리를 도우라'는 환상을 봤어요.",
+       "extra":"16:10부터 '우리'라는 표현이 나와 누가가 합류한 것으로 봐요."},
+      {"pid":"neapolis","name":"네압볼리","en":"Neapolis","modern":"그리스 카발라(Kavala)","ll":[40.94,24.41],"lab":"r",
+       "via":[[40.48,25.53]],
+       "ref":"행 16:11","summary":"사모드라게 섬을 거쳐 유럽 땅에 첫발을 디딘 항구예요."},
+      {"pid":"philippi","name":"빌립보","en":"Philippi","modern":"그리스 필리피(Filippoi) 유적","ll":[41.01,24.29],"lab":"l","dict":"philippi",
+       "ref":"행 16:12–40","summary":"강가 기도처에서 자색 옷감 장수 루디아가 믿었고, 옥에 갇힌 밤 찬송 중에 지진이 나 간수 가족이 구원받았어요.",
+       "extra":"유럽의 첫 교회. 훗날 감옥에서 '기뻐하라'는 빌립보서를 이 교회에 보내요."},
+      {"pid":"thessalonica","name":"데살로니가","en":"Thessalonica","modern":"그리스 테살로니키(Thessaloniki)","ll":[40.64,22.94],"lab":"r","dict":"thessalonica",
+       "via":[[40.82,23.85],[40.63,23.48]],
+       "ref":"행 17:1–9","summary":"암비볼리와 아볼로니아를 지나 와서 세 안식일 동안 회당에서 강론했어요. 소동이 일어나 밤에 떠났어요.",
+       "extra":"'천하를 어지럽게 하던 이 사람들'(17:6). 데살로니가전·후서의 수신 교회."},
+      {"pid":"berea","name":"베뢰아","en":"Berea","modern":"그리스 베리아(Veria)","ll":[40.52,22.20],"lab":"l",
+       "ref":"행 17:10–14","summary":"베뢰아 사람들은 너그러워 말씀을 간절히 받고 그것이 그러한가 하여 날마다 성경을 상고했어요."},
+      {"pid":"athens","name":"아덴","en":"Athens","modern":"그리스 아테네(Athens)","ll":[37.97,23.72],"lab":"r","dict":"athens",
+       "ref":"행 17:16–34","summary":"우상이 가득한 도시에서 아레오바고에 서서 '알지 못하는 신'을 들어 천지의 주재이신 하나님을 전했어요."},
+      {"pid":"corinth","name":"고린도","en":"Corinth","modern":"그리스 옛 코린토스(Archaia Korinthos)","ll":[37.91,22.88],"lab":"l","dict":"corinth",
+       "ref":"행 18:1–18","summary":"아굴라·브리스길라와 함께 천막을 만들며 1년 6개월 머물렀어요. '두려워하지 말고 말하라'는 환상을 받았어요.",
+       "extra":"이곳에서 데살로니가전·후서를 썼다고 봐요."},
+      {"pid":"ephesus","name":"에베소","en":"Ephesus","modern":"튀르키예 셀추크(Selçuk) 에페스 유적","ll":[37.94,27.34],"lab":"r","dict":"ephesus",
+       "via":[[37.88,22.99]],
+       "ref":"행 18:18–21","summary":"겐그레아에서 배를 타고 와서 회당에서 변론했어요. '하나님의 뜻이면 돌아오리라' 하고 떠났어요."},
+      {"pid":"caesarea","name":"가이사랴","en":"Caesarea Maritima","modern":"이스라엘 케이사리아(Caesarea)","ll":[32.50,34.89],"lab":"l","dict":"caesarea",
+       "via":[[36.44,28.22],[34.55,32.20]],
+       "ref":"행 18:22","summary":"배로 지중해를 건너 유대 해안의 가이사랴에 내렸어요."},
+      {"pid":"jerusalem","name":"예루살렘","en":"Jerusalem","modern":"예루살렘(Jerusalem)","ll":[31.778,35.235],"lab":"l","dict":"jerusalem",
+       "ref":"행 18:22","summary":"'올라가 교회의 안부를 물은 후' — 예루살렘 교회에 들렀어요."},
+      {"pid":"antioch","name":"수리아 안디옥 (귀환)","en":"Antioch of Syria","modern":"튀르키예 안타키아(Antakya)","ll":[36.20,36.16],"dict":"antioch",
+       "ref":"행 18:22","summary":"파송 교회 안디옥으로 돌아와 얼마 동안 머물렀어요."}
+     ]},
+    {"id":"j3","short":"3차","name":"3차 전도여행","years":"AD 53–57년경","ref":"행 18:23–21:17","color":"#8a4fb0",
+     "intro":"에베소에서 3년 동안 머물며 아시아 전체에 말씀이 퍼졌고, 마게도냐·헬라를 다시 돌아본 뒤 예루살렘으로 향했어요.",
+     "stops":[
+      {"pid":"antioch","name":"수리아 안디옥","en":"Antioch of Syria","modern":"튀르키예 안타키아(Antakya)","ll":[36.20,36.16],"lab":"r","dict":"antioch",
+       "ref":"행 18:23","summary":"얼마 있다가 떠나 갈라디아와 브루기아 땅을 차례로 다니며 모든 제자를 굳건하게 했어요."},
+      {"pid":"ephesus","name":"에베소","en":"Ephesus","modern":"튀르키예 셀추크(Selçuk) 에페스 유적","ll":[37.94,27.34],"lab":"r","dict":"ephesus",
+       "via":[[36.92,34.90],[37.30,34.75],[37.35,33.25],[37.58,32.45],[37.87,32.49],[38.30,31.19],[38.10,29.10]],
+       "ref":"행 19:1–41","summary":"두란노 서원에서 2년간 날마다 강론해 아시아에 사는 자는 다 주의 말씀을 들었어요. 은장색 데메드리오의 소동이 일어났어요.",
+       "extra":"행 20:31 — 3년 동안 밤낮 쉬지 않고 눈물로 훈계한 곳. 고린도전서를 이곳에서 썼어요."},
+      {"pid":"macedonia","name":"마게도냐 (빌립보)","en":"Macedonia","modern":"그리스 북부 마케도니아 지방","ll":[41.01,24.29],"lab":"l","dict":"philippi",
+       "via":[[39.75,26.16]],
+       "ref":"행 20:1–2","summary":"소동이 그친 뒤 드로아를 거쳐 마게도냐로 가서 여러 말로 제자들에게 권했어요.",
+       "extra":"이 무렵 마게도냐에서 고린도후서를 써 보냈어요(고후 2:12–13, 7:5)."},
+      {"pid":"corinth","name":"헬라 (고린도)","en":"Greece / Corinth","modern":"그리스 옛 코린토스(Archaia Korinthos)","ll":[37.91,22.88],"lab":"l","dict":"corinth",
+       "via":[[40.64,22.94]],
+       "ref":"행 20:2–3","summary":"헬라에 이르러 석 달을 머물렀어요. 유대인의 공모로 배편 대신 마게도냐로 돌아가기로 했어요.",
+       "extra":"이때 고린도에서 로마서를 썼다고 봐요(롬 16:1, 23)."},
+      {"pid":"philippi","name":"빌립보","en":"Philippi","modern":"그리스 필리피(Filippoi) 유적","ll":[41.01,24.29],"dict":"philippi",
+       "via":[[40.52,22.20],[40.64,22.94]],
+       "ref":"행 20:3–6","summary":"마게도냐로 되돌아와 무교절 뒤에 빌립보에서 배를 탔어요."},
+      {"pid":"troas","name":"드로아","en":"Troas","modern":"튀르키예 에스키 스탄불(Eski Stambul) 유적","ll":[39.75,26.16],"lab":"r",
+       "ref":"행 20:6–12","summary":"이레를 머물며 밤중까지 강론할 때 창에 걸터앉은 청년 유두고가 떨어져 죽었다가 살아났어요."},
+      {"pid":"miletus","name":"밀레도","en":"Miletus","modern":"튀르키예 밀레투스(Milet) 유적","ll":[37.53,27.28],"lab":"l",
+       "via":[[39.49,26.34],[39.11,26.55],[38.30,26.30],[37.69,26.94]],
+       "ref":"행 20:13–38","summary":"앗소·미둘레네·사모를 지나 와서 에베소 장로들을 불러 눈물의 고별 설교를 했어요.",
+       "extra":"행 20:24 — '나의 달려갈 길과 주 예수께 받은 사명 곧 하나님의 은혜의 복음을 증언하는 일을 마치려 함에는…'"},
+      {"pid":"tyre","name":"두로","en":"Tyre","modern":"레바논 수르(Tyre)","ll":[33.27,35.20],"lab":"l","dict":"tyre",
+       "via":[[36.89,27.29],[36.44,28.22],[36.26,29.32],[34.40,32.40]],
+       "ref":"행 21:1–6","summary":"고스·로도·바다라를 거쳐 구브로를 왼편에 두고 항해해 두로에 상륙, 제자들과 이레를 머물렀어요.",
+       "extra":"제자들이 성령의 감동으로 예루살렘에 올라가지 말라고 했지만, 모두 바닷가에서 무릎 꿇고 기도한 뒤 떠났어요."},
+      {"pid":"caesarea","name":"가이사랴","en":"Caesarea Maritima","modern":"이스라엘 케이사리아(Caesarea)","ll":[32.50,34.89],"lab":"l","dict":"caesarea",
+       "via":[[32.92,35.07]],
+       "ref":"행 21:8–14","summary":"전도자 빌립의 집에 머물 때 선지자 아가보가 바울의 띠로 손발을 묶으며 결박을 예언했어요.",
+       "extra":"'나는 주 예수의 이름을 위하여 결박당할 뿐 아니라 죽을 것도 각오하였노라'(21:13)."},
+      {"pid":"jerusalem","name":"예루살렘","en":"Jerusalem","modern":"예루살렘(Jerusalem)","ll":[31.778,35.235],"lab":"l","dict":"jerusalem",
+       "ref":"행 21:15–17","summary":"형제들이 기쁘게 맞아 주었어요. 이방 교회들이 모은 연보를 전하러 온 길이었어요(롬 15:25–26)."}
+     ]},
+    {"id":"j4","short":"로마행","name":"로마로 가는 길","years":"AD 57–62년경","ref":"행 21:27–28:31","color":"#c97a1e",
+     "intro":"예루살렘에서 체포되어 가이사랴에서 2년을 갇혀 있다가, 가이사에게 상소해 죄수의 몸으로 풍랑을 뚫고 로마에 이르렀어요.",
+     "stops":[
+      {"pid":"jerusalem","name":"예루살렘 (체포)","en":"Jerusalem","modern":"예루살렘(Jerusalem)","ll":[31.778,35.235],"lab":"l","dict":"jerusalem",
+       "ref":"행 21:27–23:11","summary":"성전에서 소동이 일어나 체포되었어요. 밤에 주께서 '로마에서도 증언하여야 하리라' 하셨어요."},
+      {"pid":"caesarea","name":"가이사랴 (2년 구금)","en":"Caesarea Maritima","modern":"이스라엘 케이사리아(Caesarea)","ll":[32.50,34.89],"lab":"l","dict":"caesarea",
+       "via":[[32.08,34.95]],
+       "ref":"행 23:23–26:32","summary":"안디바드리를 거쳐 호송되었어요. 벨릭스·베스도 총독과 아그립바 왕 앞에서 변론하고 가이사에게 상소했어요.",
+       "extra":"행 26:29 — '이렇게 결박된 것 외에는 나와 같이 되기를 하나님께 원하노이다.'"},
+      {"pid":"sidon","name":"시돈","en":"Sidon","modern":"레바논 사이다(Sidon)","ll":[33.56,35.37],"lab":"r","dict":"sidon",
+       "ref":"행 27:1–3","summary":"백부장 율리오가 바울을 친절히 대해 친구들에게 가서 대접받도록 허락했어요."},
+      {"pid":"myra","name":"무라","en":"Myra","modern":"튀르키예 뎀레(Demre)","ll":[36.26,29.98],"lab":"r",
+       "via":[[35.70,34.70],[36.10,32.20]],
+       "ref":"행 27:4–6","summary":"맞바람 때문에 구브로 해안을 바람막이 삼아 항해해 루기아의 무라에 이르러 알렉산드리아 배로 갈아탔어요."},
+      {"pid":"fair-havens","name":"미항 (그레데)","en":"Fair Havens, Crete","modern":"그리스 크레타 섬 칼로이 리메네스(Kaloi Limenes)","ll":[34.93,24.80],"lab":"r",
+       "via":[[36.69,27.37],[35.30,26.30]],
+       "ref":"행 27:7–12","summary":"니도를 지나 살모네 앞을 돌아 그레데 남쪽 미항에 닿았어요. 바울은 항해가 위험하다고 경고했어요."},
+      {"pid":"malta","name":"멜리데","en":"Malta","modern":"몰타 공화국 성 바울 만(St. Paul's Bay)","ll":[35.95,14.40],"lab":"r","dict":"malta",
+       "via":[[35.00,24.40],[34.84,24.08],[34.90,21.00],[35.40,17.50]],
+       "ref":"행 27:13–28:10","summary":"유라굴로 광풍에 14일을 표류하다 파선했지만 276명 모두 살아서 섬에 올랐어요. 독사에 물려도 해를 받지 않았어요.",
+       "extra":"섬의 추장 보블리오의 부친을 비롯해 병든 사람들이 고침을 받았어요."},
+      {"pid":"syracuse","name":"수라구사","en":"Syracuse","modern":"이탈리아 시칠리아 시라쿠사(Siracusa)","ll":[37.07,15.29],"lab":"r",
+       "ref":"행 28:11–12","summary":"석 달 뒤 디오스구로 표의 알렉산드리아 배를 타고 시칠리아의 수라구사에 사흘 머물렀어요."},
+      {"pid":"rhegium","name":"레기온","en":"Rhegium","modern":"이탈리아 레조디칼라브리아(Reggio Calabria)","ll":[38.11,15.65],"lab":"r",
+       "ref":"행 28:13","summary":"메시나 해협 입구의 항구. 하루 뒤 남풍이 불어 북쪽으로 올라갔어요."},
+      {"pid":"puteoli","name":"보디올","en":"Puteoli","modern":"이탈리아 포추올리(Pozzuoli)","ll":[40.82,14.12],"lab":"r",
+       "ref":"행 28:13–14","summary":"이탈리아 본토의 항구. 그곳 형제들의 청으로 이레를 함께 머물렀어요."},
+      {"pid":"rome","name":"로마","en":"Rome","modern":"이탈리아 로마(Roma)","ll":[41.90,12.49],"lab":"l","dict":"rome",
+       "via":[[41.44,13.07],[41.60,12.86]],
+       "ref":"행 28:15–31","summary":"압비오 광장과 삼관까지 마중 나온 형제들을 보고 용기를 얻었어요. 셋집에서 2년간 거침없이 하나님 나라를 전했어요.",
+       "extra":"이 기간에 에베소서·빌립보서·골로새서·빌레몬서(옥중서신)를 썼다고 봐요."}
+     ]}
+  ],
+  "regions": [
+    {"name":"수리아","lat":35.3,"lng":37.2,"color":"#b0412f"},
+    {"name":"길리기아","lat":37.35,"lng":34.95,"color":"#a0702b"},
+    {"name":"갈라디아","lat":39.3,"lng":32.6,"color":"#2f7d5a"},
+    {"name":"아시아","lat":38.85,"lng":28.4,"color":"#7a4fa0"},
+    {"name":"구브로","lat":35.35,"lng":33.4,"color":"#8a5a2b"},
+    {"name":"마게도냐","lat":40.95,"lng":22.6,"color":"#2b5d9c"},
+    {"name":"아가야","lat":38.55,"lng":22.0,"color":"#2b7f8a"},
+    {"name":"유대","lat":31.5,"lng":34.75,"color":"#b0412f"},
+    {"name":"이달리야","lat":41.75,"lng":14.6,"color":"#a0702b"},
+    {"name":"그레데","lat":35.35,"lng":24.9,"color":"#8a5a2b"}
+  ],
+  "water": [
+    {"name":"지중해","lat":33.6,"lng":20.5},
+    {"name":"에게해","lat":38.9,"lng":25.0},
+    {"name":"아드리아 바다","lat":36.6,"lng":19.0}
+  ]
+}
+</script>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+(function(){
+const DATA=JSON.parse(document.getElementById("data").textContent);
+const J=DATA.journeys;
+/* 모든 지점을 한 줄로 이어 이전/다음이 여행 사이를 자연스럽게 넘어가도록 */
+const ALL=[]; J.forEach((j,ji)=>j.stops.forEach((s,si)=>ALL.push({j:ji,i:si,s})));
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+const map=L.map("map",{zoomControl:false,minZoom:4,maxZoom:12,zoomSnap:.25});
+L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager_nolabels/{z}/{x}/{y}{r}.png",{
+  subdomains:"abcd",maxZoom:19,
+  attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+}).addTo(map);
+L.control.scale({position:"topleft",metric:true,imperial:false,maxWidth:120}).addTo(map);
+
+DATA.regions.forEach(r=>L.marker([r.lat,r.lng],{interactive:false,keyboard:false,icon:L.divIcon({className:"region-label",iconSize:[120,22],iconAnchor:[60,11],
+  html:`<b style="color:${r.color}">${esc(r.name)}</b>`})}).addTo(map));
+DATA.water.forEach(w=>L.marker([w.lat,w.lng],{interactive:false,keyboard:false,icon:L.divIcon({className:"water-label",iconSize:[110,18],iconAnchor:[55,9],html:esc(w.name)})}).addTo(map));
+
+/* 여행별 구간: 이전 지점 → (via…) → 이 지점 */
+const legs=J.map(j=>j.stops.slice(1).map((s,k)=>{
+  const pts=[j.stops[k].ll,...(s.via||[]),s.ll];
+  const casing=L.polyline(pts,{color:"#fff",weight:7,opacity:.85,interactive:false,smoothFactor:1});
+  const line=L.polyline(pts,{color:j.color,weight:3.5,dashArray:"2 7",lineCap:"round",opacity:.9,interactive:false,smoothFactor:1});
+  return {casing,line};
+}));
+const legLayer=L.layerGroup().addTo(map);
+const stopLayer=L.layerGroup().addTo(map);
+
+let cj=0, ci=0, showAll=false, timer=null, markers=[];
+function flat(){return ALL.findIndex(a=>a.j===cj&&a.i===ci);}
+
+function buildJourney(){
+  legLayer.clearLayers(); stopLayer.clearLayers();
+  J.forEach((j,ji)=>{
+    if(ji!==cj&&!showAll) return;
+    legs[ji].forEach(l=>{
+      if(ji===cj) legLayer.addLayer(l.casing);
+      legLayer.addLayer(l.line);
+    });
+  });
+  legs[cj].forEach(l=>l.line.bringToFront());
+  /* 같은 장소(pid)는 마커 하나에 번호를 함께 표시 (예: 안디옥 1·11) */
+  const j=J[cj], groups=new Map();
+  j.stops.forEach((s,i)=>{ if(!groups.has(s.pid)) groups.set(s.pid,{s,idx:[]}); groups.get(s.pid).idx.push(i); });
+  markers=[];
+  groups.forEach(({s,idx})=>{
+    const label=idx.map(i=>i+1).join("·"), w=idx.length>1?44:30;
+    const m=L.marker(s.ll,{title:`${label}. ${s.name}`,zIndexOffset:1000,keyboard:true,
+      icon:L.divIcon({className:"stop-icon",iconSize:[w,30],iconAnchor:[w/2,15],
+        html:`<div class="stop${idx.length>1?" multi":""}" style="--c:${j.color}">${label}</div><div class="stop-label ${s.lab||""}">${esc(s.name.replace(/ \(.*\)$/,""))}</div>`})});
+    m.on("click",()=>{stopPlay();go(cj,idx.find(i=>i>=ci&&i!==ci)??idx[0]);});
+    m.idx=idx; stopLayer.addLayer(m); markers.push(m);
+  });
+  /* 탭 */
+  [...$("jtabs").children].forEach((b,k)=>{b.classList.toggle("on",k===cj);b.setAttribute("aria-selected",String(k===cj));});
+  const tb=$("jtabs").children[cj]; if(tb) $("jtabs").scrollLeft=tb.offsetLeft-12;
+  $("jMeta").textContent=`${j.name} · ${j.years} · ${j.ref} — ${j.intro}`;
+  $("list").innerHTML=`<h3>${esc(j.name)} · ${j.stops.length}지점</h3>`+j.stops.map((s,i)=>`<button data-i="${i}"><span class="n" style="background:${j.color}">${i+1}</span><span class="t">${esc(s.name)}<span class="s">${esc(s.ref)}</span></span></button>`).join("");
+}
+function paint(){
+  const j=J[cj];
+  markers.forEach(m=>{
+    const el=m.getElement(); if(!el) return;
+    const on=m.idx.includes(ci), vis=!on&&Math.min(...m.idx)<ci;
+    el.querySelector(".stop").classList.toggle("active",on);
+    el.querySelector(".stop").classList.toggle("visited",vis);
+    el.querySelector(".stop-label").classList.toggle("active",on);
+    m.setZIndexOffset(on?3000:1000);
+  });
+  legs[cj].forEach((l,k)=>{const done=k<ci;l.line.setStyle({opacity:done?.95:.5,weight:done?4:3});});
+  J.forEach((jj,ji)=>{if(ji!==cj)legs[ji].forEach(l=>l.line.setStyle({opacity:.3,weight:2.5}));});
+  [...$("list").querySelectorAll("button")].forEach((b,i)=>b.classList.toggle("on",i===ci));
+}
+function go(jIdx,i,opt={}){
+  const changed=jIdx!==cj||!markers.length;
+  cj=jIdx; ci=Math.max(0,Math.min(J[cj].stops.length-1,i));
+  if(changed) buildJourney();
+  const j=J[cj], s=j.stops[ci], f=flat();
+  $("badge").textContent=`${j.short} ${ci+1} / ${j.stops.length}`;
+  $("badge").style.color=j.color; $("badge").style.background="rgba(255,255,255,.92)";
+  $("cBar").style.width=((ci+1)/j.stops.length*100)+"%"; $("cBar").style.background=j.color;
+  $("prev").disabled=f===0; $("next").disabled=f===ALL.length-1;
+  $("prev").style.background=$("next").style.background=j.color;
+  $("next").textContent=ci===j.stops.length-1&&cj<J.length-1?`${J[cj+1].short} ›`:"›";
+  $("prev").textContent=ci===0&&cj>0?`‹ ${J[cj-1].short}`:"‹";
+  $("cName").textContent=s.name;
+  $("cNames").textContent=`${s.en} · 현 ${s.modern}`;
+  $("cVerse").innerHTML=`<span class="ref">${esc(s.ref)}</span>— ${esc(s.summary)}`;
+  $("cExtra").textContent=s.extra||""; $("cExtra").hidden=!s.extra;
+  const d=$("cDict"); d.hidden=!s.dict; if(s.dict) d.href="bible-map-places.html#place="+s.dict;
+  $("card").hidden=false;
+  paint();
+  if(changed&&!opt.noPan) fitJourney();
+  else if(!opt.noPan){
+    const z=Math.max(map.getZoom(),6.5);
+    map.flyTo(offsetCenter(s.ll,z),z,{duration:.8});
+  }
+  history.replaceState(null,"",`#${j.id}-${ci+1}`);
+}
+const wide=()=>innerWidth>=900;
+function offsetCenter(ll,z){
+  const shown=!$("card").hidden;
+  const shift=shown?(wide()?[-215,0]:[0,$("card").offsetHeight/2]):[0,0];
+  return map.unproject(map.project(ll,z).add(shift),z);
+}
+function fitJourney(){
+  const j=J[cj], pts=[];
+  j.stops.forEach(s=>{pts.push(s.ll);(s.via||[]).forEach(v=>pts.push(v));});
+  const shown=!$("card").hidden;
+  const pl=wide()&&shown?430:20, pb=!wide()&&shown?$("card").offsetHeight+24:20;
+  map.fitBounds(L.latLngBounds(pts),{paddingTopLeft:[pl,30],paddingBottomRight:[wide()?150:64,pb]});
+}
+function stopPlay(){clearInterval(timer);timer=null;$("play").textContent="▶ 재생";}
+function step(d){const f=flat()+d; if(f<0||f>=ALL.length) return; go(ALL[f].j,ALL[f].i);}
+
+/* 탭 */
+$("jtabs").innerHTML=J.map((j,k)=>`<button role="tab" data-k="${k}" style="--c:${j.color}"><i></i>${esc(j.short)}<span>${esc(j.years.replace("년경",""))}</span></button>`).join("");
+$("jtabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b){stopPlay();go(+b.dataset.k,0);}});
+$("list").addEventListener("click",e=>{const b=e.target.closest("button");if(b){stopPlay();go(cj,+b.dataset.i);if(innerWidth<700)$("list").hidden=true;}});
+$("prev").onclick=()=>{stopPlay();step(-1)};
+$("next").onclick=()=>{stopPlay();step(1)};
+$("play").onclick=()=>{
+  if(timer){stopPlay();return;}
+  if(ci===J[cj].stops.length-1) go(cj,0);
+  $("play").textContent="❚❚ 정지";
+  timer=setInterval(()=>{if(ci>=J[cj].stops.length-1){stopPlay();return;}go(cj,ci+1);},3200);
+};
+$("cClose").onclick=()=>{stopPlay();$("card").hidden=true;};
+$("zin").onclick=()=>map.zoomIn();
+$("zout").onclick=()=>map.zoomOut();
+$("btnList").onclick=()=>{$("list").hidden=!$("list").hidden;};
+$("btnFit").onclick=fitJourney;
+$("btnAll").onclick=e=>{showAll=!showAll;e.currentTarget.classList.toggle("off",!showAll);buildJourney();paint();};
+document.addEventListener("keydown",e=>{
+  if(e.key==="ArrowRight"){stopPlay();step(1);} else if(e.key==="ArrowLeft"){stopPlay();step(-1);}
+});
+const declutter=()=>$("map").classList.toggle("far",map.getZoom()<6.25);
+map.on("zoomend",declutter);
+map.on("zoomend moveend",paint);
+
+/* 시작: #j2-6 (2차 6번째 지점), #j3 같은 해시 */
+const h=/^#j([1-4])(?:-(\d+))?$/.exec(location.hash);
+const sj=h?+h[1]-1:0, si=h&&h[2]?Math.max(1,+h[2])-1:0;
+go(sj,si,{noPan:true}); fitJourney(); declutter();
+if(h&&h[2]){const s=J[cj].stops[ci];setTimeout(()=>map.setView(offsetCenter(s.ll,7),7),50);}
+})();
+</script>
+</body>
+</html>
