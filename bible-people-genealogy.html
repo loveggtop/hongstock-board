@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>성경 인물 계보 — 아담에서 예수님까지</title>
+<meta name="description" content="아담에서 예수님까지 이어지는 성경 인물 계보도와, 인물별 시대·가족·주요 장면·관련 구절·연결 지명을 한곳에서 찾아보는 페이지.">
+<style>
+:root{
+  --bg:#f5f1e7; --panel:#fffdf7; --ink:#2f2a22; --sub:#776b57; --line:#e3d9c3;
+  --accent:#b5532f; --gold:#c9a24b; --gold-soft:#f6ecd0; --green:#3f4a2f; --blue:#2b5d9c;
+  --shadow:0 8px 22px -14px rgba(58,50,38,.55);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;-webkit-text-size-adjust:100%}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 18px}
+
+/* 상단 내비게이션 */
+.nav{position:sticky;top:0;z-index:50;background:rgba(255,253,247,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:6px;height:52px;overflow-x:auto;scrollbar-width:none}
+.nav .wrap::-webkit-scrollbar{display:none}
+.nav .brand{flex:0 0 auto;font-weight:800;font-size:.95rem;margin-right:8px;text-decoration:none;white-space:nowrap}
+.nav .brand b{color:var(--accent)}
+.nav a.m{flex:0 0 auto;text-decoration:none;font-size:.88rem;font-weight:700;color:var(--sub);padding:7px 12px;border-radius:999px;white-space:nowrap}
+.nav a.m:hover,.nav a.m.on{background:var(--gold-soft);color:var(--ink)}
+.nav .back{margin-left:auto;flex:0 0 auto;font-size:.8rem;color:var(--sub);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 10px;background:#fff;white-space:nowrap}
+
+/* 처음 */
+.hero{background:linear-gradient(160deg,#2f3a24,#4a3a2a);color:#f3ead5;padding:44px 0 38px}
+.hero small{color:#e8cf8a;font-weight:800;letter-spacing:.08em}
+.hero h1{font-size:clamp(1.7rem,5.4vw,2.7rem);line-height:1.28;margin:8px 0 12px;font-weight:900}
+.hero p{max-width:640px;color:#e6dcc3;font-size:.98rem}
+.hero .stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.hero .stats div{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:10px 16px}
+.hero .stats b{display:block;font-size:1.4rem;color:#e8cf8a}
+.hero .stats span{font-size:.78rem;color:#d8cfb6}
+.hero .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.btn{display:inline-block;border:0;border-radius:12px;padding:11px 18px;font-weight:800;font-size:.92rem;text-decoration:none;background:var(--gold);color:#2b2414}
+.btn.ghost{background:transparent;color:#f3ead5;border:1px solid rgba(255,255,255,.4)}
+
+section.blk{padding:38px 0 10px}
+.sec-h{margin-bottom:16px}
+.sec-h small{color:var(--accent);font-weight:800;font-size:.8rem;letter-spacing:.06em}
+.sec-h h2{font-size:1.45rem;font-weight:900;line-height:1.35}
+.sec-h p{color:var(--sub);font-size:.92rem;margin-top:4px;max-width:720px}
+
+/* 칩·배지 */
+.tag{display:inline-block;font-size:.72rem;font-weight:800;border-radius:6px;padding:2px 8px;background:#efe6d2;color:#5e5238;white-space:nowrap}
+.tag.msg{background:var(--gold-soft);color:#7a5a10;border:1px solid #e5cf8c}
+.tag.eracard{background:#e4ecf6;color:#244a7c}
+.chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:.84rem;font-weight:700}
+.chip:hover{background:var(--gold-soft)}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+/* 오늘의 인물 */
+.spot{display:grid;grid-template-columns:1fr;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
+.spot-main h3{font-size:1.6rem;font-weight:900;margin:6px 0 2px}
+.spot-main .sum{color:#4a4233;margin:6px 0 12px}
+.spot-side h4{font-size:.86rem;color:var(--sub);margin-bottom:8px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+@media(min-width:820px){.spot{grid-template-columns:1.4fr 1fr}}
+
+/* 계보도 */
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.note{font-size:.82rem;color:var(--sub);background:#fff;border:1px dashed var(--line);border-radius:12px;padding:10px 14px;margin-bottom:14px}
+.tree{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 10px 14px 6px;box-shadow:var(--shadow);overflow-x:auto}
+.tree ul{list-style:none;margin-left:34px;padding-left:12px;border-left:2px solid #e7dcc2}
+.tree>ul{margin-left:6px;border-left:0;padding-left:0}
+.tree li{position:relative;margin:2px 0}
+.nrow{display:flex;align-items:center;gap:6px;min-height:38px;padding:2px 4px;border-radius:10px}
+.nrow:hover{background:#faf4e3}
+.tg{flex:0 0 26px;height:26px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:.9rem;color:var(--sub);line-height:1}
+.tg.none{visibility:hidden}
+.nm{border:0;background:none;font-weight:800;font-size:.96rem;text-align:left;padding:4px 6px;border-radius:8px;white-space:nowrap}
+.nm:hover{background:var(--gold-soft)}
+.li.msg>.nrow .nm{color:#7a4a08}
+.li.msg>.nrow{background:linear-gradient(90deg,var(--gold-soft),transparent 70%);border-left:4px solid var(--gold)}
+.nrow .mini{font-size:.76rem;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.via{font-size:.74rem;color:var(--sub);margin:-2px 0 2px 36px}
+.cnt{font-size:.7rem;color:var(--sub)}
+.others{margin-top:16px}
+.others h3{font-size:.95rem;margin-bottom:8px}
+
+/* 인물 목록 */
+.filters{display:grid;gap:10px;margin-bottom:14px}
+.search{width:100%;border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px 14px;font:inherit;font-size:.96rem}
+.fr{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.fr .chip{flex:0 0 auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.pc{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:block;width:100%;box-shadow:var(--shadow);transition:transform .12s}
+.pc:hover{transform:translateY(-2px)}
+.pc b{font-size:1.02rem;display:block}
+.pc .s{font-size:.8rem;color:var(--sub);margin:3px 0 7px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.empty{color:var(--sub);padding:20px;text-align:center}
+
+/* 타임라인 */
+.tl{position:relative;display:grid;gap:12px}
+.eracard{background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--gold);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow)}
+.eracard h3{font-size:1.1rem;font-weight:900}
+.eracard .yr{font-size:.78rem;color:var(--sub);margin:2px 0 6px}
+.eracard p{font-size:.9rem;margin-bottom:10px}
+.eracard .row{margin-bottom:8px}
+.eracard a.mp{font-size:.82rem;font-weight:800;color:var(--blue);text-decoration:none}
+.eracard a.mp:hover{text-decoration:underline}
+@media(min-width:820px){.tl{grid-template-columns:1fr 1fr}}
+
+/* 핵심 장면(언약) */
+.cov{display:grid;gap:12px}
+.cv{background:var(--green);color:#efe7d4;border-radius:16px;padding:16px 18px}
+.cv small{color:#e8cf8a;font-weight:800}
+.cv h3{font-size:1.1rem;margin:2px 0 6px}
+.cv p{font-size:.9rem;color:#e3dcc7;margin-bottom:10px}
+.cv .chip{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#f3ead5}
+.cv .chip:hover{background:rgba(255,255,255,.2)}
+@media(min-width:820px){.cov{grid-template-columns:1fr 1fr}}
+
+footer{padding:36px 0 60px;color:var(--sub);font-size:.82rem}
+footer a{color:var(--blue)}
+
+/* 상세 시트 */
+.scrim{position:fixed;inset:0;background:rgba(30,25,18,.45);z-index:90}
+.sheet{position:fixed;z-index:100;background:var(--panel);color:var(--ink);overflow-y:auto;box-shadow:0 -10px 40px rgba(0,0,0,.3);
+  left:0;right:0;bottom:0;max-height:88vh;border-radius:22px 22px 0 0;padding:6px 18px calc(24px + env(safe-area-inset-bottom))}
+.sheet .grab{width:44px;height:5px;border-radius:3px;background:#d8ccb0;margin:8px auto 10px}
+@media(min-width:820px){.sheet{left:auto;top:0;right:0;bottom:0;width:460px;max-height:none;border-radius:22px 0 0 22px;padding-top:18px}.sheet .grab{display:none}}
+.sh-top{display:flex;align-items:flex-start;gap:10px}
+.sh-top h2{font-size:1.7rem;font-weight:900;line-height:1.25;flex:1}
+.x{flex:0 0 40px;height:40px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:1.2rem}
+.sh-tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.sheet h4{font-size:.8rem;color:var(--accent);font-weight:800;letter-spacing:.04em;margin:18px 0 6px}
+.sheet .lead{font-size:1.02rem;font-weight:700;margin-bottom:8px}
+.sheet p{font-size:.93rem}
+.path{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:.8rem}
+.path button{border:0;background:#efe6d2;border-radius:6px;padding:2px 7px;font-weight:700;font-size:.78rem}
+.path i{color:var(--sub);font-style:normal}
+.evs{list-style:none}
+.evs li{position:relative;padding:4px 0 4px 18px;font-size:.92rem}
+.evs li:before{content:"";position:absolute;left:3px;top:.95em;width:7px;height:7px;border-radius:50%;background:var(--gold)}
+.vs{display:grid;gap:6px}
+.vs div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:.88rem}
+.vs b{color:var(--accent);margin-right:6px}
+.links{display:grid;gap:8px}
+.links a{display:flex;align-items:center;gap:8px;text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-weight:700;font-size:.9rem}
+.links a:hover{background:var(--gold-soft)}
+.links a span{margin-left:auto;color:var(--sub)}
+.fam{display:grid;gap:6px;font-size:.88rem}
+.fam div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.fam em{font-style:normal;color:var(--sub);min-width:46px;font-size:.8rem}
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="페이지 구역">
+  <div class="wrap">
+    <a class="brand" href="#top">📜 성경 인물 <b>계보</b></a>
+    <a class="m" href="#now">오늘의 인물</a>
+    <a class="m" href="#tree">계보도</a>
+    <a class="m" href="#list">인물 목록</a>
+    <a class="m" href="#timeline">시대 타임라인</a>
+    <a class="m" href="#covenant">언약의 흐름</a>
+    <a class="back" href="bible66-biblical-background.html">← 성경 66권</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <small>지도로 보는 바이블 · 인물편</small>
+    <h1>아담에서 예수님까지,<br>한 줄로 이어지는 사람들의 이야기</h1>
+    <p>계보도에서 한 사람을 누르면 가족 관계, 주요 장면, 관련 구절, 그리고 그 사람이 머문 지명 지도로 바로 이어져요.</p>
+    <div class="stats" id="stats"></div>
+    <div class="cta">
+      <a class="btn" href="#tree">계보도 보기</a>
+      <a class="btn ghost" href="#list">인물 찾아보기</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="blk" id="now">
+    <div class="sec-h"><small>01 · 오늘의 인물</small><h2>오늘은 이 사람을 만나 보세요</h2><p>날짜마다 한 명씩 바뀌어요. 마음에 안 들면 다른 인물로 넘겨 보세요.</p></div>
+    <div class="spot">
+      <div class="card spot-main" id="spotMain"></div>
+      <div class="card spot-side" id="spotSide"></div>
+    </div>
+  </section>
+
+  <section class="blk" id="tree">
+    <div class="sec-h"><small>02 · 계보도</small><h2>메시아 계보를 따라 내려가는 길</h2><p>금빛으로 표시된 줄이 아담에서 예수님까지의 계보예요. ▸를 눌러 곁가지(가인·아벨, 이스마엘, 에서, 다른 지파 등)를 열어 보세요.</p></div>
+    <div class="note">마태복음 1장의 계보(아브라함 → 다윗 → 바벨론 포로 → 예수님)를 뼈대로 하고, 창세기 5장·11장으로 아담까지 이었어요. 마태복음은 일부 왕(아하시야·요아스·아마샤 등)을 건너뛰고 세대를 열네 대씩 묶어 요약하며(마 1:17), 누가복음 3장은 다윗 이후 다른 경로(나단 계통)를 보여 줘서 두 계보가 다른 점은 오래된 연구 주제예요. 연대와 세대 수는 학설에 따라 달라요.</div>
+    <div class="tools">
+      <button class="chip" id="bMsg">✨ 메시아 계보만 보기 (곁가지 접기)</button>
+      <button class="chip" id="bAll">전체 펼치기</button>
+    </div>
+    <div class="tree" id="treeBox" role="tree" aria-label="성경 인물 계보도"></div>
+    <div class="others">
+      <h3>계보 밖에서 만나는 인물들 <span class="cnt" id="othCnt"></span></h3>
+      <div class="row" id="others"></div>
+    </div>
+  </section>
+
+  <section class="blk" id="list">
+    <div class="sec-h"><small>03 · 인물 목록</small><h2>이름·시대·역할로 찾기</h2></div>
+    <div class="filters">
+      <input class="search" id="q" type="search" placeholder="이름이나 키워드 검색 (예: 다윗, 믿음, 왕)" aria-label="인물 검색">
+      <div class="fr" id="fEra" aria-label="시대 필터"></div>
+      <div class="fr" id="fRole" aria-label="역할 필터"></div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section class="blk" id="timeline">
+    <div class="sec-h"><small>04 · 시대 타임라인</small><h2>시대별로 보는 인물</h2><p>연대는 대략적인 값이고 학설에 따라 달라요. 시대 이름을 누르면 그 시대의 지도 페이지로 이어져요.</p></div>
+    <div class="tl" id="tl"></div>
+  </section>
+
+  <section class="blk" id="covenant">
+    <div class="sec-h"><small>05 · 핵심 장면</small><h2>계보를 꿰뚫는 언약의 흐름</h2><p>하나님이 한 사람을 부르고 약속하시며 계보가 이어져 가는 큰 장면 여섯 개예요.</p></div>
+    <div class="cov" id="cov"></div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    인물 설명과 구절 표기는 개역개정 성경의 장·절 기준이에요. 연대·계보 해석은 학설에 따라 다를 수 있어요.<br>
+    함께 보기: <a href="bible-map-eras.html">시대별 세력도</a> · <a href="bible-map-places.html">지명 사전</a> · <a href="bible-map-jesus-route.html">예수님의 동선</a> · <a href="bible-map-paul-journeys.html">바울의 전도여행</a> · <a href="bible-map-exile-return.html">포로와 귀환</a> · <a href="bible66-biblical-background.html">성경 66권</a>
+  </div>
+</footer>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shName" hidden></aside>
+
+<script>
+/* ───────── 데이터 ─────────
+ ERAS: 시대 (id는 bible-map-eras.html 해시와 동일)
+ MINI: [id, 이름, 부모id, 시대, 역할, 한줄설명, 근거구절, (선택)via]
+ FULL: 상세 인물. p=부모id, via=건너뛴 세대 설명, sp=배우자, pl=지명사전 id, link=[[라벨,url]] */
+const ERAS=[
+ {id:"creation",name:"태초",yr:"연대 미상 (원역사)",sum:"창조와 타락, 홍수, 바벨탑. 사람의 이야기가 시작되고 '여자의 후손' 약속이 주어져요."},
+ {id:"patriarchs",name:"족장",yr:"대략 BC 2000~1700년경",sum:"아브라함·이삭·야곱·요셉. 약속의 가족이 가나안과 애굽을 오가며 열두 지파의 뿌리가 돼요."},
+ {id:"exodus",name:"출애굽·광야",yr:"BC 15~13세기 (연대 논쟁)",sum:"모세가 이스라엘을 애굽에서 이끌어 내고 시내산에서 율법을 받아 가나안 문 앞까지 와요."},
+ {id:"judges",name:"사사",yr:"대략 BC 1400~1050년경",sum:"여호수아의 가나안 정착 이후, 사사들이 위기마다 백성을 건져요. 룻과 사무엘의 시대예요."},
+ {id:"united",name:"통일왕국",yr:"대략 BC 1050~930년경",sum:"사울, 다윗, 솔로몬. 예루살렘이 수도가 되고 성전이 세워져요."},
+ {id:"divided",name:"분열왕국",yr:"대략 BC 930~586년경",sum:"북이스라엘과 남유다로 나뉘고, 엘리야·이사야·예레미야 같은 선지자들이 경고와 소망을 전해요."},
+ {id:"exile",name:"포로",yr:"BC 605~539년경",sum:"유다가 바벨론에 끌려가고, 다니엘·에스겔이 포로 땅에서 말씀을 지켜요."},
+ {id:"return",name:"귀환",yr:"BC 538~430년경",sum:"스룹바벨·에스라·느헤미야와 함께 성전과 성벽을 다시 세워요."},
+ {id:"jesus",name:"예수",yr:"BC 6~4년경 ~ AD 30년경",sum:"세례 요한, 마리아, 그리고 예수님. 약속된 메시아가 오셔서 가르치고 십자가와 부활로 구원을 이루세요."},
+ {id:"church",name:"교회",yr:"AD 30~60년대",sum:"제자들과 바울이 복음을 예루살렘에서 로마까지 전해요."}
+];
+const EID=Object.fromEntries(ERAS.map(e=>[e.id,e]));
+
+const MINI=[
+ ["seth","셋","adam","creation","족장·조상","하와가 아벨 대신 주신 아들로 고백한 사람. 이때부터 사람들이 여호와의 이름을 불렀어요.","창 4:25–26"],
+ ["enosh","에노스","seth","creation","족장·조상","셋의 아들. 그 시대에 사람들이 여호와의 이름을 부르기 시작했다고 기록돼요.","창 4:26; 5:6–11"],
+ ["kenan","게난","enosh","creation","족장·조상","창세기 5장 계보의 넷째 세대예요.","창 5:9–14"],
+ ["mahalalel","마할랄렐","kenan","creation","족장·조상","창세기 5장 계보의 다섯째 세대예요.","창 5:12–17"],
+ ["jared","야렛","mahalalel","creation","족장·조상","에녹의 아버지예요.","창 5:15–20"],
+ ["enoch","에녹","jared","creation","족장·조상","하나님과 함께 걷다가 죽음을 보지 않고 하나님이 데려가신 사람이에요.","창 5:21–24; 히 11:5"],
+ ["methuselah","므두셀라","enoch","creation","족장·조상","성경에 기록된 가장 오래 산 사람(969세)이에요.","창 5:25–27"],
+ ["lamech","라멕","methuselah","creation","족장·조상","노아의 아버지예요. (가인 계통의 라멕과는 다른 사람이에요.)","창 5:28–31"],
+ ["shem","셈","noah","creation","족장·조상","노아의 아들. 그의 계통에서 아브라함이 나와요.","창 9:26; 11:10–26"],
+ ["ham","함","noah","creation","족장·조상","노아의 아들. 구스·미스라임(애굽)·가나안 족속의 조상으로 기록돼요.","창 10:6"],
+ ["japheth","야벳","noah","creation","족장·조상","노아의 아들. 지중해 연안 여러 민족의 조상으로 기록돼요.","창 10:2–5"],
+ ["arphaxad","아르박삿","shem","creation","족장·조상","홍수 후 둘째 해에 태어난 셈의 아들이에요.","창 11:10–13"],
+ ["shelah","셀라","arphaxad","creation","족장·조상","창세기 11장 계보의 한 세대예요.","창 11:12–15"],
+ ["eber","에벨","shelah","creation","족장·조상","'히브리'라는 이름이 그에게서 왔다고 보는 견해가 많아요.","창 10:21; 11:14–17"],
+ ["peleg","벨렉","eber","creation","족장·조상","그의 때에 땅이 나뉘었다고 기록돼요. 이름의 뜻이 '나뉨'이에요.","창 10:25"],
+ ["reu","르우","peleg","creation","족장·조상","창세기 11장 계보의 한 세대예요.","창 11:18–21"],
+ ["serug","스룩","reu","creation","족장·조상","창세기 11장 계보의 한 세대예요.","창 11:20–23"],
+ ["nahor","나홀","serug","creation","족장·조상","아브라함의 할아버지예요. (아브라함의 동생 나홀과는 다른 사람이에요.)","창 11:22–25"],
+ ["terah","데라","nahor","patriarchs","족장·조상","아브라함의 아버지. 우르를 떠나 가나안으로 가다 하란에 머물러 죽었어요.","창 11:24–32"],
+ ["ishmael","이스마엘","abraham","patriarchs","족장·조상","아브라함과 하갈의 아들. 하나님이 그에게도 큰 민족을 약속하셨어요.","창 16:15; 17:20; 21:13"],
+ ["esau","에서","isaac","patriarchs","족장·조상","이삭의 맏아들, 야곱의 쌍둥이 형. 붉은 죽 한 그릇에 장자권을 넘기고 에돔의 조상이 돼요.","창 25:24–34; 27장"],
+ ["reuben","르우벤","jacob","patriarchs","족장·조상","야곱의 맏아들. 요셉을 구덩이에서 살리려 애썼어요.","창 29:32; 37:21–22"],
+ ["simeon","시므온","jacob","patriarchs","족장·조상","야곱과 레아의 둘째 아들, 시므온 지파의 조상이에요.","창 29:33"],
+ ["levi","레위","jacob","patriarchs","족장·조상","레아의 셋째 아들. 레위 지파는 훗날 제사장과 성막 봉사를 맡아요.","창 29:34; 민 3장"],
+ ["dan","단","jacob","patriarchs","족장·조상","빌하가 낳은 야곱의 아들. 단 지파에서 삼손이 나와요.","창 30:6"],
+ ["naphtali","납달리","jacob","patriarchs","족장·조상","빌하가 낳은 야곱의 아들. 훗날 갈릴리 북부가 납달리 땅이에요.","창 30:7–8; 사 9:1"],
+ ["gad","갓","jacob","patriarchs","족장·조상","실바가 낳은 야곱의 아들이에요.","창 30:10–11"],
+ ["asher","아셀","jacob","patriarchs","족장·조상","실바가 낳은 야곱의 아들이에요.","창 30:12–13"],
+ ["issachar","잇사갈","jacob","patriarchs","족장·조상","레아가 낳은 야곱의 아들이에요.","창 30:17–18"],
+ ["zebulun","스불론","jacob","patriarchs","족장·조상","레아가 낳은 야곱의 아들이에요.","창 30:19–20"],
+ ["benjamin","베냐민","jacob","patriarchs","족장·조상","라헬의 막내아들. 사울 왕과 사도 바울이 이 지파예요.","창 35:16–18; 삼상 9:1–2; 빌 3:5"],
+ ["manasseh-son","므낫세","joseph","patriarchs","족장·조상","요셉이 애굽에서 얻은 맏아들. 야곱이 두 손자를 자기 아들로 삼아 축복했어요.","창 41:51; 48장"],
+ ["ephraim","에브라임","joseph","patriarchs","족장·조상","요셉의 둘째 아들. 야곱이 오른손을 얹어 먼저 축복했어요. 훗날 북이스라엘의 중심 지파예요.","창 41:52; 48:13–20"],
+ ["perez","베레스","judah","patriarchs","족장·조상","유다와 다말 사이에서 태어난 쌍둥이 중 하나. 다윗과 예수님의 조상이에요.","창 38:27–30; 마 1:3"],
+ ["hezron","헤스론","perez","patriarchs","족장·조상","베레스의 아들이에요.","룻 4:18–19; 마 1:3"],
+ ["ram","람","hezron","patriarchs","족장·조상","헤스론의 아들이에요.","룻 4:19; 마 1:3–4"],
+ ["amminadab","아미나답","ram","exodus","족장·조상","나손의 아버지예요.","룻 4:19–20; 마 1:4"],
+ ["nahshon","나손","amminadab","exodus","족장·조상","광야에서 유다 지파의 지휘관이었어요.","민 1:7; 2:3; 마 1:4"],
+ ["salmon","살몬","nahshon","judges","족장·조상","보아스의 아버지예요. 마태복음은 라합이 그의 아내라고 알려 줘요.","룻 4:20–21; 마 1:5"],
+ ["obed","오벳","boaz","judges","족장·조상","보아스와 룻의 아들이자 다윗의 할아버지예요.","룻 4:13–17"],
+ ["jesse","이새","obed","judges","족장·조상","베들레헴 사람이자 다윗의 아버지예요. 여덟 아들 중 막내 다윗이 기름부음을 받아요.","삼상 16:1–13"],
+ ["absalom","압살롬","david","united","왕","다윗의 아들. 아버지에게 반역했다가 죽어요.","삼하 15–18장"],
+ ["rehoboam","르호보암","solomon","divided","왕","솔로몬의 아들. 가혹한 정책으로 나라가 북이스라엘과 남유다로 갈라져요.","왕상 12장"],
+ ["abijah","아비야","rehoboam","divided","왕","남유다의 둘째 왕이에요.","대하 13장; 마 1:7"],
+ ["asa","아사","abijah","divided","왕","남유다의 선한 왕. 우상을 없애고 여호와를 의지했어요.","왕상 15:9–15"],
+ ["jehoshaphat","여호사밧","asa","divided","왕","남유다의 선한 왕. 재판관을 세우고 백성에게 율법을 가르치게 했어요.","대하 17, 19장"],
+ ["jehoram","요람","jehoshaphat","divided","왕","남유다 왕. 마태복음 계보에 나오는 이름이에요.","마 1:8; 왕하 8:16–24"],
+ ["uzziah","웃시야","jehoram","divided","왕","남유다 왕(아사랴). 이사야가 그가 죽던 해에 성전에서 환상을 봤어요.","사 6:1; 마 1:8",
+   "아하시야·요아스·아마샤를 건너뜀 (마 1:8)"],
+ ["jotham","요담","uzziah","divided","왕","웃시야의 아들이자 남유다의 선한 왕이에요.","왕하 15:32–38"],
+ ["ahaz","아하스","jotham","divided","왕","남유다 왕. 이사야가 그에게 임마누엘 징조를 전했어요.","사 7:10–14"],
+ ["manasseh-king","므낫세 왕","hezekiah","divided","왕","남유다에서 가장 오래(55년) 다스린 왕. 악을 행하다 뉘우쳤다고 기록돼요.","왕하 21장; 대하 33:12–13"],
+ ["amon","아몬","manasseh-king","divided","왕","요시야의 아버지로, 신하들에게 암살돼요.","왕하 21:19–26"],
+ ["shealtiel","스알디엘","jeconiah","exile","족장·조상","바벨론 포로기 때 여고냐의 계보를 이은 사람이에요.","마 1:12; 스 3:2"]
+]; 
+
+const FULL=[
+ {id:"adam",ko:"아담",era:"creation",role:"족장·조상",p:"",sp:"하와",
+  sum:"하나님이 흙으로 지으시고 생기를 불어넣으신 최초의 사람",
+  body:"에덴동산을 맡아 가꾸던 아담은 하와와 함께 선악과를 먹고 하나님 앞에서 숨는 처지가 됩니다. 그러나 하나님은 심판 가운데서도 '여자의 후손'이 뱀의 머리를 상하게 하리라고 약속하세요. 그 약속이 이후 모든 계보를 끌고 가는 줄기가 됩니다.",
+  ev:["흙으로 지음 받고 동산을 맡음 (창 2:7–15)","선악과를 먹고 에덴에서 나감 (창 3장)","아들 가인·아벨·셋을 낳음 (창 4–5장)"],
+  vs:[["창 1:26–27","사람을 하나님의 형상대로 창조하심"],["창 3:15","여자의 후손에 대한 첫 약속"],["롬 5:12–19","한 사람 아담과 한 사람 예수 그리스도"]],
+  pl:["ararat"]},
+ {id:"eve",ko:"하와",era:"creation",role:"여성",p:"",sp:"아담",
+  sum:"'모든 산 자의 어머니'라 불린 최초의 여자",
+  body:"아담의 갈빗대로 지음 받아 돕는 배필로 주어졌어요. 뱀의 말에 속아 열매를 먹었지만, 아들을 낳을 때마다 하나님의 은혜를 고백했습니다.",
+  ev:["아담의 돕는 배필로 지음 받음 (창 2:18–24)","뱀에게 속아 선악과를 먹음 (창 3:1–6)","셋을 낳고 하나님이 다른 씨를 주셨다고 고백 (창 4:25)"],
+  vs:[["창 2:22–24","하나님이 여자를 지어 아담에게 이끄심"],["창 3:20","아담이 아내를 하와라 이름 지음"]],pl:[]},
+ {id:"cain",ko:"가인",era:"creation",role:"족장·조상",p:"adam",
+  sum:"아담의 맏아들, 최초의 살인자",
+  body:"가인과 아벨은 각자 제물을 드렸는데, 하나님이 아벨의 제물을 받으시자 가인이 분노해 아벨을 죽입니다. 하나님은 가인에게 죄가 문 앞에 엎드려 있다고 경고하셨지만 그는 듣지 않았어요. 그래도 하나님은 그를 보호하는 표를 주셨습니다.",
+  ev:["제물이 열납되지 않아 분노함 (창 4:3–5)","동생 아벨을 죽임 (창 4:8)","에덴 동쪽 놋 땅에 거주하며 성을 쌓음 (창 4:16–17)"],
+  vs:[["창 4:6–7","죄가 문 앞에 엎드려 있다는 경고"],["히 11:4","아벨은 믿음으로 더 나은 제사를 드렸다"],["요일 3:12","가인은 악한 자에게 속했다"]],pl:[]},
+ {id:"abel",ko:"아벨",era:"creation",role:"족장·조상",p:"adam",
+  sum:"믿음의 제사를 드리다 죽임당한 아담의 둘째 아들",
+  body:"양을 치던 아벨은 첫 새끼와 기름으로 제사를 드렸고 하나님이 받으셨습니다. 히브리서는 그가 죽었으나 믿음으로 지금도 말한다고 해요.",
+  ev:["양의 첫 새끼와 기름으로 제사 드림 (창 4:4)","가인에게 죽임당함 (창 4:8)"],
+  vs:[["창 4:4","여호와께서 아벨과 그의 제물을 받으심"],["히 11:4","믿음으로 지금도 말하고 있음"]],pl:[]},
+ {id:"noah",ko:"노아",era:"creation",role:"족장·조상",p:"lamech",sp:"아내(이름 미상)",
+  sum:"홍수 속에서 방주로 가족과 생명을 지킨 의인",
+  body:"세상이 폭력으로 가득할 때 노아는 하나님과 동행했고, 방주를 지어 가족 여덟 명과 동물들을 보존합니다. 홍수 후 하나님은 다시는 물로 땅을 멸하지 않겠다며 무지개를 언약의 표로 주세요.",
+  ev:["하나님의 명령으로 방주를 지음 (창 6:13–22)","홍수 후 아라랏 산에 방주가 머묾 (창 8:4)","무지개 언약을 받음 (창 9:8–17)"],
+  vs:[["창 6:9","노아는 의인이요 당대에 완전한 자"],["창 9:13","구름 속의 무지개가 언약의 증거"],["히 11:7","믿음으로 방주를 준비함"]],
+  pl:["ararat"],link:[["🧭 시대별 세력도: 태초 (아라랏 산지)","bible-map-eras.html#creation"]]},
+ {id:"abraham",ko:"아브라함",era:"patriarchs",role:"족장·조상",p:"terah",sp:"사라 · 그두라 · 하갈(여종)",
+  sum:"갈대아 우르에서 부르심을 받은 믿음의 조상",
+  body:"아브람은 고향과 아버지의 집을 떠나 하나님이 보여 주실 땅으로 가라는 부르심에 순종합니다. 하나님은 그에게 큰 민족과 복, 땅과 후손을 약속하시고 이름을 아브라함으로 바꾸세요. 늙어서 얻은 이삭을 바치라는 시험에서도 그는 하나님을 신뢰했습니다.",
+  ev:["우르를 떠나 하란을 거쳐 가나안으로 감 (창 11:31–12:5)","별처럼 많은 후손의 언약, 의로 여겨진 믿음 (창 15장)","이삭을 모리아 산에서 바치려 함 (창 22장)"],
+  vs:[["창 12:1–3","아브람을 부르심과 복의 약속"],["창 15:6","그가 여호와를 믿으니 의로 여기심"],["롬 4:16–22","믿는 모든 사람의 조상"]],
+  pl:["ur","haran","hebron","beersheba","shechem","bethel"],link:[["🧭 시대별 세력도: 족장 시대","bible-map-eras.html#patriarchs"]]},
+ {id:"sarah",ko:"사라",era:"patriarchs",role:"여성",p:"",sp:"아브라함",
+  sum:"약속의 아들 이삭을 낳은 아브라함의 아내",
+  body:"오랫동안 아이가 없던 사라는 아흔 살에 이삭을 낳아 웃음의 이름을 붙입니다. 신약은 그를 믿음으로 약속하신 이를 신실하다 여긴 여인으로 소개해요.",
+  ev:["아이가 없자 여종 하갈을 아브라함에게 줌 (창 16장)","세 손님의 예언을 듣고 웃음 (창 18:9–15)","이삭을 낳음 (창 21:1–7)","헤브론 막벨라 굴에 묻힘 (창 23장)"],
+  vs:[["창 17:15–16","사래를 사라로 부르고 복을 약속하심"],["히 11:11","믿음으로 잉태할 힘을 얻음"]],pl:["hebron"]},
+ {id:"isaac",ko:"이삭",era:"patriarchs",role:"족장·조상",p:"abraham",sp:"리브가",
+  sum:"약속으로 태어난 아브라함의 아들",
+  body:"이삭은 모리아 산에서 제물로 바쳐질 뻔했지만 하나님이 숫양을 준비하셨습니다. 이후 아버지에게 받은 약속을 이어받아 우물을 파며 그랄과 브엘세바에서 살았고, 리브가를 아내로 맞아 에서와 야곱을 낳아요.",
+  ev:["모리아 산에서 번제로 드려질 뻔함 (창 22장)","리브가와 결혼 (창 24장)","기근 때 그랄에서 우물을 파고 브엘세바로 올라감 (창 26장)"],
+  vs:[["창 22:13–14","여호와께서 준비하심"],["창 26:2–5","아브라함에게 하신 약속을 이삭에게 확인"]],
+  pl:["beersheba","hebron"]},
+ {id:"jacob",ko:"야곱",era:"patriarchs",role:"족장·조상",p:"isaac",sp:"레아 · 라헬 · 빌하 · 실바",
+  sum:"하나님과 씨름하여 '이스라엘'이 된 열두 지파의 아버지",
+  body:"야곱은 형 에서의 장자권과 축복을 얻으려다 도망쳐 벧엘에서 하늘에 닿은 사닥다리를 보고, 하란에서 20년을 일하며 가정을 이룹니다. 돌아오는 길 얍복강 가에서 하나님의 사자와 씨름한 뒤 이스라엘이라는 이름을 받아요. 열두 아들에게서 이스라엘 열두 지파가 나옵니다.",
+  ev:["벧엘에서 하늘 사닥다리 꿈 (창 28:10–22)","하란에서 레아·라헬과 결혼, 열두 아들 (창 29–30장)","얍복강 씨름, 이스라엘로 개명 (창 32:22–32)","애굽으로 내려가 요셉과 재회 (창 46–47장)"],
+  vs:[["창 28:13–15","벧엘에서 약속을 주심"],["창 32:28","네 이름을 이스라엘이라 하라"],["창 49장","열두 아들에 대한 야곱의 축복"]],
+  pl:["bethel","haran","shechem","hebron","goshen","egypt"],link:[["📖 야곱과 열두 지파","jacob-twelve-tribes.html"]]},
+ {id:"judah",ko:"유다",era:"patriarchs",role:"족장·조상",p:"jacob",sp:"수아의 딸 · 다말(며느리)",
+  sum:"왕의 지파를 이룬 야곱의 넷째 아들, 다윗과 예수님의 조상",
+  body:"유다는 요셉을 팔자고 했고 며느리 다말을 부당하게 대했지만, 훗날 베냐민을 위해 자기가 대신 종이 되겠다고 나서며 달라진 모습을 보입니다. 야곱은 임종 때 '홀이 유다를 떠나지 않으리라'고 축복해요.",
+  ev:["형제들에게 요셉을 팔자고 제안 (창 37:26–27)","다말과의 사건으로 베레스·세라를 얻음 (창 38장)","베냐민을 위해 대신 종이 되겠다고 간청 (창 44:18–34)"],
+  vs:[["창 49:8–10","유다의 홀과 통치자의 지팡이"],["마 1:2–3","유다가 예수님의 계보에 포함됨"],["계 5:5","유다 지파의 사자가 이기셨다"]],pl:["hebron"]},
+ {id:"joseph",ko:"요셉 (야곱의 아들)",era:"patriarchs",role:"족장·조상",p:"jacob",sp:"아스낫",
+  sum:"형들에게 팔려 애굽의 총리가 된 꿈꾸는 사람",
+  body:"아버지의 사랑을 받던 요셉은 형들에게 팔려 애굽의 종이 되고 감옥까지 가지만, 하나님과 함께하며 바로의 꿈을 해석해 총리가 됩니다. 기근 때 찾아온 형들을 용서하며 '하나님이 생명을 보존하려고 나를 보내셨다'고 말해요.",
+  ev:["꿈 때문에 형들에게 미움받고 팔림 (창 37장)","보디발의 집과 감옥을 거침 (창 39–40장)","바로의 꿈을 해석해 총리가 됨 (창 41장)","형들을 용서하고 가족을 애굽으로 초청 (창 45장)"],
+  vs:[["창 41:39–41","바로가 요셉을 애굽 총리로 세움"],["창 45:5–8","하나님이 나를 보내셨다"],["창 50:20","너희는 악을 꾀하였으나 하나님은 선으로 바꾸사"]],
+  pl:["egypt","goshen","shechem"]},
+ {id:"moses",ko:"모세",era:"exodus",role:"사사·지도자",p:"levi",via:"고핫–아므람을 거침 (출 6:16–20)",sp:"십보라",
+  sum:"이스라엘을 애굽에서 이끌어 내고 율법을 전한 지도자",
+  body:"갈대 상자에 담겨 나일강에서 건져진 모세는 바로의 공주의 아들로 자라지만, 광야에서 불붙은 떨기나무 가운데 하나님의 부르심을 받아요. 열 가지 재앙과 홍해를 건너는 기적, 시내산의 십계명과 성막까지 이스라엘 공동체의 출발이 그의 손을 거칩니다. 약속의 땅 느보산에서 가나안을 바라보며 생을 마쳐요.",
+  ev:["떨기나무 앞에서 부르심 (출 3장)","열 재앙과 유월절, 홍해 도하 (출 7–14장)","시내산에서 십계명과 언약 (출 19–24장)","느보산에서 가나안을 바라봄 (신 34장)"],
+  vs:[["출 3:14","나는 스스로 있는 자"],["출 20:1–17","십계명"],["신 18:15","나와 같은 선지자를 세우시리라"]],
+  pl:["egypt","goshen","red-sea","sinai","nebo"],link:[["🧭 시대별 세력도: 출애굽","bible-map-eras.html#exodus"],["📖 출애굽기: 제단과 성막 뜰","exodus-altar-and-courtyard.html"]]},
+ {id:"aaron",ko:"아론",era:"exodus",role:"제사장",p:"levi",via:"고핫–아므람을 거침 (출 6:16–20)",sp:"엘리세바",
+  sum:"모세의 형, 이스라엘의 첫 대제사장",
+  body:"말을 잘 못한다고 한 모세를 대신해 바로 앞에서 대변인 역할을 했고, 시내산 이후 성막에서 섬기는 제사장 직분의 시조가 됩니다. 모세가 산에 있는 동안 금송아지를 만든 큰 실수도 있었습니다.",
+  ev:["모세의 대변자로 바로 앞에 섬 (출 4:14–16; 7:1–2)","대제사장으로 위임됨 (출 28–29장; 레 8장)","금송아지 사건 (출 32장)"],
+  vs:[["출 28:1","아론과 그의 아들들을 제사장으로 세우라"],["히 5:4","아론과 같이 하나님의 부르심을 받아야 함"]],
+  pl:["sinai"],link:[["📖 레위기: 제사법","leviticus-sacrificial-law.html"]]},
+ {id:"joshua",ko:"여호수아",era:"judges",role:"사사·지도자",p:"ephraim",via:"에브라임 지파 눈의 아들 (민 13:8; 대상 7:20–27)",
+  sum:"모세의 뒤를 이어 가나안 정착을 이끈 지도자",
+  body:"열두 정탐꾼 중 갈렙과 함께 믿음의 보고를 했던 여호수아는 모세의 후계자가 됩니다. 요단강을 건너 여리고와 아이 성을 정복하고, 땅을 지파별로 나눈 뒤 세겜에서 백성과 언약을 새롭게 하게 해요.",
+  ev:["정탐꾼으로 가나안을 살핌 (민 13–14장)","요단강을 건너 여리고를 함락 (수 3–6장)","땅을 지파별로 분배 (수 13–21장)","세겜에서 언약 갱신 (수 24장)"],
+  vs:[["수 1:9","강하고 담대하라"],["수 6:20","여리고 성벽이 무너짐"],["수 24:15","나와 내 집은 여호와를 섬기겠노라"]],
+  pl:["jordan","jericho","shechem","shiloh"],link:[["🧭 시대별 세력도: 사사 시대","bible-map-eras.html#judges"]]},
+ {id:"rahab",ko:"라합",era:"judges",role:"여성",p:"",sp:"살몬",
+  sum:"여리고 정탐꾼을 숨겨 구원받은 이방 여인, 예수님의 계보에 오른 사람",
+  body:"여리고의 기생이던 라합은 이스라엘의 하나님이 하늘과 땅의 하나님이심을 고백하고 정탐꾼을 숨겨 줍니다. 붉은 줄을 창문에 매단 그의 가정은 성이 무너질 때 구원받아요. 마태복음 계보는 그가 살몬의 아내로 보아스의 어머니라고 전합니다.",
+  ev:["여호수아의 정탐꾼을 숨김 (수 2장)","붉은 줄 덕분에 가족이 구원받음 (수 6:22–25)"],
+  vs:[["수 2:11","여호와는 위로는 하늘, 아래로는 땅의 하나님이시라"],["마 1:5","살몬이 라합에게서 보아스를 낳고"],["히 11:31","믿음으로 정탐꾼을 영접한 라합"]],pl:["jericho"]},
+ {id:"deborah",ko:"드보라",era:"judges",role:"사사·지도자",p:"",sp:"랍비돗",
+  sum:"에브라임 산지에서 재판하며 이스라엘을 승리로 이끈 여선지자·사사",
+  body:"종려나무 아래에서 백성을 재판하던 드보라는 바락과 함께 하솔 왕 야빈의 군대를 이기도록 이끕니다. 승리 후 부른 노래(삿 5장)는 성경에서 가장 오래된 시가 중 하나로 꼽혀요.",
+  ev:["종려나무 아래서 재판 (삿 4:4–5)","바락과 함께 시스라의 군대를 격파 (삿 4:6–16)","승리의 노래 (삿 5장)"],
+  vs:[["삿 4:4","그때에 랍비돗의 아내 여선지자 드보라가 사사로 있었더라"],["삿 5:31","주의 원수들은 다 망하게 하소서"]],pl:["tabor","megiddo"]},
+ {id:"gideon",ko:"기드온",era:"judges",role:"사사·지도자",p:"manasseh-son",via:"므낫세 지파 요아스의 아들 (삿 6:15)",
+  sum:"300명으로 미디안 대군을 물리친 사사",
+  body:"포도주틀에서 밀을 타작하며 숨어 있던 기드온은 '큰 용사여'라는 부름을 받습니다. 하나님은 3만 2천 명을 300명으로 줄이게 하셔서 승리가 사람의 힘이 아님을 분명히 하세요.",
+  ev:["여호와의 사자에게 부르심을 받음 (삿 6:11–24)","양털 표징으로 확인 (삿 6:36–40)","300명으로 미디안을 격파 (삿 7장)"],
+  vs:[["삿 6:12","큰 용사여 여호와께서 너와 함께 계시도다"],["삿 7:7","300명으로 너희를 구원하리라"]],pl:[]},
+ {id:"samson",ko:"삼손",era:"judges",role:"사사·지도자",p:"dan",via:"단 지파 마노아의 아들 (삿 13:2)",
+  sum:"나실인으로 태어나 블레셋과 싸운 힘센 사사",
+  body:"태어나기 전부터 나실인으로 구별된 삼손은 놀라운 힘으로 블레셋을 괴롭히지만 들릴라에게 비밀을 말해 눈이 뽑히고 맙니다. 마지막에 하나님께 간구해 기둥을 무너뜨리며 많은 블레셋 사람과 함께 생을 마쳐요.",
+  ev:["나실인으로 태어남 (삿 13장)","들릴라의 유혹과 머리카락 (삿 16:4–20)","가사 신전 기둥을 밀어 무너뜨림 (삿 16:23–30)"],
+  vs:[["삿 13:5","그가 블레셋 사람의 손에서 이스라엘을 구원하기 시작하리라"],["삿 16:28","나를 생각하옵소서"]],pl:[]},
+ {id:"ruth",ko:"룻",era:"judges",role:"여성",p:"",sp:"보아스",
+  sum:"시어머니를 따라 베들레헴에 온 모압 여인, 다윗의 증조할머니",
+  body:"남편을 잃은 룻은 '어머니의 하나님이 나의 하나님이 되시리라'며 나오미를 따라 베들레헴에 옵니다. 보아스의 밭에서 이삭을 줍다 은혜를 입고, 기업 무를 자 보아스와 결혼해 오벳을 낳아요. 오벳은 다윗의 할아버지입니다.",
+  ev:["모압에서 나오미를 따라 나섬 (룻 1:16–17)","보아스의 밭에서 이삭 줍기 (룻 2장)","기업 무를 자 보아스와 결혼 (룻 4장)"],
+  vs:[["룻 1:16","어머니가 가시는 곳에 나도 가고"],["룻 4:13–17","오벳의 탄생"],["마 1:5","보아스가 룻에게서 오벳을 낳고"]],pl:["bethlehem"]},
+ {id:"boaz",ko:"보아스",era:"judges",role:"족장·조상",p:"salmon",sp:"룻",
+  sum:"룻의 기업을 무른 베들레헴의 어른, 다윗의 증조할아버지",
+  body:"보아스는 이방 여인 룻을 환대하고 법적 기업 무를 자의 책임을 다해 그와 결혼합니다. 이 이야기는 다윗과 예수님의 계보로 이어지는 은혜의 장면이에요.",
+  ev:["룻에게 밭의 이삭을 허락함 (룻 2장)","성문에서 기업 무를 일을 처리 (룻 4:1–10)"],
+  vs:[["룻 2:11–12","여호와께서 네 행한 일을 갚아 주시기를"],["룻 4:21–22","보아스가 오벳을 낳고 … 이새가 다윗을 낳았더라"]],pl:["bethlehem"]},
+ {id:"samuel",ko:"사무엘",era:"judges",role:"선지자",p:"",sp:"한나(어머니)",
+  sum:"사사 시대를 마무리하고 왕정을 연 마지막 사사이자 선지자",
+  body:"기도로 얻은 아들 사무엘은 어린 시절 실로 성소에서 하나님의 음성을 듣습니다. 백성의 요구로 사울을 첫 왕으로 세우고, 사울이 불순종하자 이새의 막내 다윗에게 기름을 부어요.",
+  ev:["한나의 서원으로 태어나 실로에서 자람 (삼상 1–3장)","사울에게 기름을 부어 왕으로 세움 (삼상 10장)","베들레헴에서 다윗에게 기름을 부음 (삼상 16장)"],
+  vs:[["삼상 3:10","말씀하옵소서 주의 종이 듣겠나이다"],["삼상 15:22","순종이 제사보다 낫다"],["삼상 16:7","사람은 외모를 보되 여호와는 중심을 보시느니라"]],
+  pl:["shiloh","bethlehem"],link:[["🧭 시대별 세력도: 사사 시대","bible-map-eras.html#judges"]]},
+ {id:"saul",ko:"사울",era:"united",role:"왕",p:"benjamin",via:"베냐민 지파 기스의 아들 (삼상 9:1–2)",
+  sum:"이스라엘의 첫 번째 왕",
+  body:"키가 크고 겸손했던 사울은 암몬을 이겨 왕권을 굳히지만, 제사를 대신 드리고 아말렉을 완전히 진멸하라는 명령을 어기는 등 불순종이 이어져 버림받습니다. 다윗을 시기해 오랫동안 쫓다가 길보아 산에서 블레셋과 싸우다 죽어요.",
+  ev:["사무엘에게 기름 부음을 받음 (삼상 10장)","아말렉 전쟁의 불순종 (삼상 15장)","다윗을 추격 (삼상 18–26장)","길보아 산에서 전사 (삼상 31장)"],
+  vs:[["삼상 10:1","여호와께서 네게 기름을 부어 그 기업의 지도자를 삼지 아니하셨느냐"],["삼상 15:22–23","순종이 제사보다 낫다"]],pl:["jordan"]},
+ {id:"jonathan",ko:"요나단",era:"united",role:"왕",p:"saul",
+  sum:"사울의 아들, 다윗과 생명을 건 우정을 맺은 사람",
+  body:"왕위를 이을 왕자였지만 요나단은 하나님이 다윗과 함께하심을 알고 자기 겉옷과 칼을 다윗에게 줍니다. 아버지 사울의 분노에서 다윗을 지키다가 결국 길보아 산에서 아버지와 함께 전사해요.",
+  ev:["다윗과 언약을 맺음 (삼상 18:1–4)","다윗이 도망치도록 도움 (삼상 20장)","길보아 산에서 전사 (삼상 31장)"],
+  vs:[["삼상 18:1","요나단의 마음이 다윗의 마음과 연락되어"],["삼하 1:26","나의 형 요나단이여 …"]],pl:[]},
+ {id:"david",ko:"다윗",era:"united",role:"왕",p:"jesse",sp:"미갈 · 아비가일 · 밧세바 외",
+  sum:"이스라엘 최고의 왕, '하나님의 마음에 맞는 사람'",
+  body:"베들레헴의 목동이던 다윗은 골리앗을 쓰러뜨리고 사울의 추격을 견뎌 왕이 되어 예루살렘을 수도로 삼습니다. 밧세바 사건으로 큰 죄를 짓지만 회개했고, 하나님은 그의 집을 영원히 세우시겠다고 약속하세요. 시편의 많은 노래가 그의 이름으로 전해집니다.",
+  ev:["사무엘에게 기름 부음을 받음 (삼상 16장)","골리앗을 물리침 (삼상 17장)","예루살렘을 수도로 삼음 (삼하 5장)","다윗 언약 (삼하 7장)","밧세바 사건과 회개 (삼하 11–12장; 시 51편)"],
+  vs:[["삼상 17:45","내가 만군의 여호와의 이름으로 네게 가노라"],["삼하 7:12–16","네 집과 네 나라가 영원히 보전되리라"],["시 23편","여호와는 나의 목자시니"],["마 1:1","다윗의 자손 예수 그리스도"]],
+  pl:["bethlehem","hebron","jerusalem","zion"],link:[["🧭 시대별 세력도: 통일왕국","bible-map-eras.html#united"],["📖 다윗의 두 가지 죄","david-two-sins.html"]]},
+ {id:"bathsheba",ko:"밧세바",era:"united",role:"여성",p:"",sp:"우리야 → 다윗",
+  sum:"솔로몬의 어머니, 마태복음 계보에 '우리야의 아내'로 오른 여인",
+  body:"다윗과의 사건 이후 첫아이를 잃지만, 다윗의 회개 뒤 솔로몬을 낳습니다. 솔로몬은 하나님께 '여디디야(여호와의 사랑을 받는 자)'라는 이름을 받아요. 훗날 아도니야의 왕위 다툼 때 솔로몬이 왕이 되도록 나섰습니다.",
+  ev:["다윗과의 사건 (삼하 11장)","솔로몬 출생 (삼하 12:24–25)","솔로몬이 왕위에 오르도록 요청 (왕상 1:11–31)"],
+  vs:[["삼하 12:24","다윗이 그의 아내 밧세바를 위로하고 …"],["마 1:6","다윗이 우리야의 아내에게서 솔로몬을 낳고"]],pl:["jerusalem"]},
+ {id:"solomon",ko:"솔로몬",era:"united",role:"왕",p:"david",sp:"바로의 딸 외 다수",
+  sum:"지혜의 왕, 예루살렘 성전을 지은 다윗의 아들",
+  body:"하나님이 꿈에 무엇을 줄까 물으시자 솔로몬은 듣는 마음, 곧 지혜를 구했고 부와 영광도 함께 받습니다. 7년에 걸쳐 성전을 지었지만, 말년에 이방 아내들의 영향으로 우상을 섬겨 나라가 갈라지는 원인이 돼요. 잠언·전도서·아가서와 연결되는 인물입니다.",
+  ev:["기브온에서 지혜를 구함 (왕상 3장)","예루살렘 성전 건축·봉헌 (왕상 6–8장)","스바 여왕의 방문 (왕상 10장)","우상숭배로 인한 심판 선언 (왕상 11장)"],
+  vs:[["왕상 3:9","듣는 마음을 종에게 주사"],["왕상 8:27","하늘의 하늘도 주를 용납하지 못하겠거든"],["왕상 11:4","솔로몬이 늙을 때 마음이 돌아섬"]],
+  pl:["jerusalem","zion"],link:[["🧭 시대별 세력도: 통일왕국","bible-map-eras.html#united"]]},
+ {id:"elijah",ko:"엘리야",era:"divided",role:"선지자",p:"",
+  sum:"바알 숭배에 맞서 갈멜산에서 불로 응답받은 북이스라엘의 선지자",
+  body:"아합과 이세벨 시대에 엘리야는 가뭄을 선언하고, 갈멜산에서 바알의 선지자 450명과 대결합니다. 하나님은 불로 응답하시고, 낙심한 그에게는 호렙산에서 세미한 소리로 말씀하세요. 죽음을 보지 않고 불병거로 올라갑니다.",
+  ev:["그릿 시냇가와 사렙다 과부 (왕상 17장)","갈멜산 대결 (왕상 18장)","호렙산에서 세미한 소리를 들음 (왕상 19장)","불병거로 승천 (왕하 2장)"],
+  vs:[["왕상 18:21","너희가 어느 때까지 두 사이에서 머뭇머뭇하려느냐"],["왕상 19:12","불 후에 세미한 소리가 있는지라"],["말 4:5","여호와의 크고 두려운 날 전에 선지자 엘리야를 보내리라"]],
+  pl:["carmel","jordan","sidon"],link:[["🧭 시대별 세력도: 분열왕국","bible-map-eras.html#divided"]]},
+ {id:"elisha",ko:"엘리사",era:"divided",role:"선지자",p:"",
+  sum:"엘리야의 후계자로 북이스라엘에서 활동한 선지자",
+  body:"밭을 갈다 엘리야의 겉옷이 덮이며 부르심을 받은 엘리사는 갑절의 영감을 구하고 이어받습니다. 수넴 여인의 아들을 살리고 나아만 장군의 나병을 고치는 등 많은 이적과 함께 약자를 돌보는 모습이 두드러져요.",
+  ev:["엘리야의 겉옷을 이어받음 (왕상 19:19–21; 왕하 2장)","수넴 여인의 아들을 살림 (왕하 4장)","아람 장군 나아만의 나병을 고침 (왕하 5장)"],
+  vs:[["왕하 2:9","당신의 성령이 하시는 역사가 갑절이나 내게 있게 하소서"],["왕하 5:14","요단강에 일곱 번 몸을 씻으매"]],pl:["jordan","samaria"]},
+ {id:"hezekiah",ko:"히스기야",era:"divided",role:"왕",p:"ahaz",sp:"헵시바",
+  sum:"앗수르 침공 앞에서 하나님을 의지한 남유다의 개혁 왕",
+  body:"히스기야는 우상과 산당을 없애고 성전을 정결하게 하며 유월절을 회복합니다. 앗수르 산헤립이 예루살렘을 포위했을 때 이사야와 함께 기도했고, 기록에 따르면 하룻밤 사이에 앗수르 진영이 무너져요. 병이 났을 때 생명이 15년 연장되는 응답도 받았습니다.",
+  ev:["성전 정결과 종교 개혁 (왕하 18:1–6; 대하 29–31장)","산헤립의 침공과 기도 (왕하 18–19장)","병에서 낫고 15년 연장 (왕하 20장)"],
+  vs:[["왕하 18:5","그는 이스라엘의 하나님 여호와를 의지하였는데"],["왕하 19:35","여호와의 사자가 앗수르 진영을 치니"]],
+  pl:["jerusalem","nineveh"],link:[["⛓ 포로와 귀환의 길","bible-map-exile-return.html"]]},
+ {id:"josiah",ko:"요시야",era:"divided",role:"왕",p:"amon",sp:"",
+  sum:"성전에서 율법책을 발견하고 개혁을 이끈 남유다의 왕",
+  body:"여덟 살에 왕이 된 요시야는 성전을 수리하다 발견된 율법책을 듣고 옷을 찢으며 회개합니다. 우상을 없애고 유월절을 크게 지켰고, 므깃도에서 애굽 왕 느고와 싸우다 전사해요.",
+  ev:["성전 수리 중 율법책 발견 (왕하 22장)","우상 제거와 유월절 (왕하 23장)","므깃도에서 전사 (왕하 23:29)"],
+  vs:[["왕하 22:11","왕이 율법책의 말을 듣고 그의 옷을 찢으니라"],["왕하 23:25","그와 같은 왕이 전에도 없었고 후에도 없었느니라"]],pl:["jerusalem","megiddo"]},
+ {id:"isaiah",ko:"이사야",era:"divided",role:"선지자",p:"",
+  sum:"'임마누엘'과 고난받는 종을 예언한 남유다의 선지자",
+  body:"웃시야 왕이 죽던 해 성전에서 높이 들린 주님을 보고 '내가 여기 있나이다'라며 부르심에 응답합니다. 그의 예언서는 심판과 위로, 그리고 임마누엘·평강의 왕·고난받는 종에 대한 예언으로 신약에서 자주 인용돼요.",
+  ev:["성전에서 환상을 보고 소명을 받음 (사 6장)","아하스에게 임마누엘 징조를 전함 (사 7장)","히스기야와 함께 앗수르 위기를 겪음 (사 36–39장)"],
+  vs:[["사 6:8","내가 여기 있나이다 나를 보내소서"],["사 7:14","처녀가 잉태하여 아들을 낳을 것이요"],["사 53장","고난받는 종"]],pl:["jerusalem"]},
+ {id:"jeremiah",ko:"예레미야",era:"divided",role:"선지자",p:"",
+  sum:"눈물의 선지자, 새 언약을 예언한 사람",
+  body:"아나돗의 제사장 집안에서 나온 예레미야는 젊어서 부르심을 받아 40여 년간 유다의 멸망을 경고합니다. 감옥에 갇히고 비난을 받으면서도 70년 후 회복과 '새 언약'의 소망을 전했어요. 예루살렘이 무너지는 것을 직접 보고 애가를 남깁니다.",
+  ev:["젊은 나이에 부르심 (렘 1장)","토기장이 집에서 교훈 (렘 18장)","바벨론 포로와 70년 후 귀환 예언 (렘 25; 29장)","새 언약 예언 (렘 31장)"],
+  vs:[["렘 1:5","내가 너를 모태에서 짓기 전에 너를 알았고"],["렘 29:11","너희를 향한 나의 생각은 평안이요"],["렘 31:31–34","새 언약"]],pl:["jerusalem","babylon","egypt"],link:[["⛓ 포로와 귀환의 길","bible-map-exile-return.html"]]},
+ {id:"jeconiah",ko:"여호야긴 (여고냐)",era:"exile",role:"왕",p:"josiah",via:"여호야김을 거침 (마 1:11 참조)",
+  sum:"바벨론에 끌려간 남유다의 왕",
+  body:"여호야긴은 즉위 석 달 만에 바벨론에 끌려갑니다. 37년 후 바벨론 왕이 그를 감옥에서 풀어 주고 상석에 앉게 했다는 기록으로 열왕기가 끝나, 다윗 왕조의 불씨가 꺼지지 않았음을 암시해요.",
+  ev:["바벨론에 포로로 끌려감 (왕하 24:8–16)","37년 후 감옥에서 풀려남 (왕하 25:27–30)"],
+  vs:[["왕하 24:15","여호야긴을 바벨론으로 사로잡아 가고"],["마 1:11–12","바벨론으로 이거할 때에 …"]],pl:["babylon","jerusalem"],link:[["⛓ 포로와 귀환의 길","bible-map-exile-return.html"]]},
+ {id:"ezekiel",ko:"에스겔",era:"exile",role:"선지자",p:"",
+  sum:"바벨론 포로 땅 그발 강가에서 말씀을 받은 제사장 선지자",
+  body:"먼저 끌려간 포로들 가운데서 부르심을 받은 에스겔은 파수꾼으로서 심판과 회복의 말씀을 전합니다. '마른 뼈' 환상은 이스라엘의 부활과 새 영의 약속을 상징해요.",
+  ev:["그발 강가에서 하나님의 영광을 봄 (겔 1–3장)","마른 뼈 골짜기 환상 (겔 37장)","새 성전 환상 (겔 40–48장)"],
+  vs:[["겔 3:17","내가 너를 이스라엘 족속의 파수꾼으로 세웠으니"],["겔 36:26","새 영을 너희 속에 두고"],["겔 37:5","내가 생기를 너희 속에 들어가게 하리니"]],pl:["babylon"],link:[["⛓ 포로와 귀환의 길","bible-map-exile-return.html"]]},
+ {id:"daniel",ko:"다니엘",era:"exile",role:"선지자",p:"",
+  sum:"바벨론·페르시아 궁정에서 신앙을 지킨 사람",
+  body:"어린 나이에 포로로 끌려온 다니엘은 왕의 음식으로 자신을 더럽히지 않기로 결심하고, 느부갓네살의 꿈을 해석합니다. 사자 굴에 던져질 때도 하루 세 번 기도하던 습관을 이어 갔고 하나님이 건져 주세요. 이후 환상으로 여러 제국의 흥망과 하나님 나라를 보여 줍니다.",
+  ev:["왕의 음식을 거절 (단 1장)","느부갓네살의 꿈 해석 (단 2장)","사자 굴 (단 6장)","네 짐승 환상과 인자 (단 7장)"],
+  vs:[["단 1:8","뜻을 정하여 왕의 음식으로 자기를 더럽히지 아니하리라"],["단 6:10","전에 하던 대로 하루 세 번씩 무릎을 꿇고 기도하며"],["단 7:13–14","인자 같은 이가 하늘 구름을 타고"]],
+  pl:["babylon","susa"],link:[["⛓ 포로와 귀환의 길","bible-map-exile-return.html"],["🧭 시대별 세력도: 포로","bible-map-eras.html#exile"]]},
+ {id:"jonah",ko:"요나",era:"divided",role:"선지자",p:"",
+  sum:"하나님의 명령을 피해 도망쳤다가 니느웨에 말씀을 전한 선지자",
+  body:"요나는 앗수르의 수도 니느웨로 가라는 명령을 피해 다시스행 배를 탔다가 큰 물고기 뱃속에서 사흘을 보냅니다. 결국 니느웨에 전한 말씀에 온 성이 회개하자 오히려 화를 내는 요나에게 하나님은 불쌍히 여기는 마음을 가르치세요.",
+  ev:["욥바에서 다시스행 배를 탐 (욘 1장)","큰 물고기 뱃속에서 기도 (욘 2장)","니느웨의 회개 (욘 3장)"],
+  vs:[["욘 1:17","여호와께서 이미 큰 물고기를 예비하사"],["욘 4:11","내가 아끼는 것이 어찌 합당하지 아니하냐"],["마 12:40","요나가 밤낮 사흘을 … 인자도 …"]],pl:["joppa","nineveh"]},
+ {id:"esther",ko:"에스더",era:"return",role:"여성",p:"benjamin",via:"베냐민 지파 모르드개의 사촌 (에 2:5–7)",
+  sum:"페르시아 왕비가 되어 유대인 말살 계획을 막은 여인",
+  body:"고아로 자란 에스더는 사촌 모르드개의 보살핌 속에 왕비가 됩니다. 하만이 유대인 학살 칙령을 내리자 '죽으면 죽으리라'며 왕 앞에 나아가 민족을 살려요. 이 사건을 기념하는 절기가 부림절입니다.",
+  ev:["왕비로 간택됨 (에 2장)","금식 후 왕 앞에 나아감 (에 4–5장)","하만의 음모가 드러나고 유대인이 구원받음 (에 7–8장)","부림절 제정 (에 9장)"],
+  vs:[["에 4:14","네가 왕후의 자리를 얻은 것이 이때를 위함이 아닌지 누가 알겠느냐"],["에 4:16","죽으면 죽으리이다"]],pl:["susa"],link:[["⛓ 포로와 귀환의 길","bible-map-exile-return.html"]]},
+ {id:"zerubbabel",ko:"스룹바벨",era:"return",role:"사사·지도자",p:"shealtiel",
+  sum:"첫 귀환 때 포로들을 이끌고 성전 재건을 시작한 총독",
+  body:"다윗의 후손인 스룹바벨은 고레스의 칙령 이후 첫 귀환대를 이끌고 예루살렘에 돌아와 제단과 성전 기초를 놓습니다. 선지자 학개와 스가랴가 그를 격려했고, 주변의 방해로 중단되었던 공사는 BC 516년경 완공돼요.",
+  ev:["첫 귀환대를 이끎 (스 2장)","제단 재건과 성전 기초 (스 3장)","학개·스가랴의 격려 속에 성전 완공 (스 5–6장)"],
+  vs:[["스 3:2","스알디엘의 아들 스룹바벨이 … 제단을 만들고"],["슥 4:6","이는 힘으로 되지 아니하며 능력으로 되지 아니하고 오직 나의 영으로 되느니라"],["마 1:12","스알디엘은 스룹바벨을 낳고"]],
+  pl:["babylon","jerusalem"],link:[["⛓ 포로와 귀환의 길 (1차 귀환)","bible-map-exile-return.html"]]},
+ {id:"ezra",ko:"에스라",era:"return",role:"제사장",p:"aaron",via:"아론의 후손 (스 7:1–5)",
+  sum:"율법을 연구하고 가르친 학자 겸 제사장, 2차 귀환의 지도자",
+  body:"에스라는 아닥사스다 왕의 허락을 받아 바벨론에서 예루살렘으로 두 번째 귀환대를 이끕니다. 하나님의 율법을 연구하고 행하고 가르치기로 결심했고, 수문 앞 광장에서 백성에게 율법을 낭독해 신앙 공동체를 다시 세워요.",
+  ev:["아닥사스다의 허락으로 귀환 (스 7장)","잡혼 문제를 놓고 회개 기도 (스 9–10장)","수문 앞 율법 낭독 (느 8장)"],
+  vs:[["스 7:10","에스라가 여호와의 율법을 연구하여 지켜 행하며 가르치기로 결심하였었더라"],["느 8:8","하나님의 율법책을 낭독하고 …"]],pl:["babylon","jerusalem"],link:[["⛓ 포로와 귀환의 길 (2차 귀환)","bible-map-exile-return.html"]]},
+ {id:"nehemiah",ko:"느헤미야",era:"return",role:"사사·지도자",p:"",
+  sum:"52일 만에 예루살렘 성벽을 다시 쌓은 총독",
+  body:"수산 궁의 술 맡은 관원이던 느헤미야는 예루살렘의 소식에 눈물로 기도하고 왕의 허락을 받아 돌아옵니다. 대적의 방해 속에서도 한 손에는 연장, 한 손에는 무기를 들고 성벽을 52일 만에 완성하고 백성의 개혁을 이끌어요.",
+  ev:["수산 궁에서 기도하고 왕에게 요청 (느 1–2장)","성벽 재건과 방해 극복 (느 3–6장)","언약 갱신과 개혁 (느 8–10장)"],
+  vs:[["느 2:18","우리가 일어나 건축하자 하고"],["느 6:15","성벽 쌓는 일이 52일 만에 끝나매"]],pl:["susa","jerusalem"],link:[["⛓ 포로와 귀환의 길 (3차 귀환)","bible-map-exile-return.html"]]},
+ {id:"john-baptist",ko:"세례 요한",era:"jesus",role:"선지자",p:"",sp:"",
+  sum:"주의 길을 예비한 광야의 외치는 소리",
+  body:"제사장 사가랴와 엘리사벳의 아들로 태어난 요한은 광야에서 회개의 세례를 전하며 사람들을 예수님께 이끕니다. 예수님께 세례를 베풀고 '보라 세상 죄를 지고 가는 하나님의 어린 양이로다'라고 증언했어요. 헤롯 안디바에게 잡혀 죽임을 당합니다.",
+  ev:["광야에서 회개의 세례를 전함 (마 3:1–6)","요단강에서 예수님께 세례를 베풂 (마 3:13–17)","헤롯에게 잡혀 순교 (막 6:17–29)"],
+  vs:[["요 1:29","세상 죄를 지고 가는 하나님의 어린 양이로다"],["요 3:30","그는 흥하여야 하겠고 나는 쇠하여야 하리라"],["사 40:3","광야에서 외치는 자의 소리"]],pl:["jordan"]},
+ {id:"mary",ko:"마리아 (예수님의 어머니)",era:"jesus",role:"여성",p:"",sp:"요셉",
+  sum:"천사의 말을 받아들여 예수님을 낳은 나사렛의 여인",
+  body:"천사 가브리엘이 나사렛에서 전한 소식에 마리아는 '주의 여종이오니 말씀대로 내게 이루어지이다'라고 답합니다. 베들레헴에서 예수님을 낳았고, 십자가 곁까지 아들을 따랐으며 오순절 전 예루살렘 기도 모임에도 함께 있었어요.",
+  ev:["천사의 수태고지 (눅 1:26–38)","마리아의 찬가 (눅 1:46–55)","베들레헴에서 예수님을 낳음 (눅 2:1–7)","십자가 곁을 지킴 (요 19:25–27)"],
+  vs:[["눅 1:38","주의 여종이오니 말씀대로 내게 이루어지이다"],["눅 1:46–47","내 영혼이 주를 찬양하며"]],pl:["nazareth","bethlehem","jerusalem"],link:[["🧭 예수님의 공생애 동선 (나사렛)","bible-map-jesus-route.html#stop-1"]]},
+ {id:"joseph-nazareth",ko:"요셉 (예수님의 양아버지)",era:"jesus",role:"족장·조상",p:"zerubbabel",via:"스룹바벨 이후 아비훗~야곱 9대를 지남 (마 1:13–16)",sp:"마리아",
+  sum:"다윗의 후손으로서 예수님의 법적 아버지가 된 나사렛의 목수",
+  body:"마리아가 임신한 것을 알고 조용히 파혼하려던 요셉은 꿈에서 천사의 말을 듣고 마리아를 아내로 맞습니다. 헤롯의 위협을 피해 가족을 애굽으로 데려갔다가 나사렛에 정착하며, 예수님은 '다윗의 자손'으로 이 계보 속에 놓여요.",
+  ev:["꿈에서 천사의 말을 듣고 마리아를 아내로 맞음 (마 1:18–25)","베들레헴에서 호적을 위해 예수님을 낳음 (눅 2:1–7)","애굽 피난과 나사렛 정착 (마 2:13–23)"],
+  vs:[["마 1:16","야곱이 마리아의 남편 요셉을 낳았으니"],["마 1:20","두려워하지 말고 마리아를 데려오기를 무서워하지 말라"]],pl:["nazareth","bethlehem","egypt"]},
+ {id:"jesus",ko:"예수 그리스도",era:"jesus",role:"예수와 사도",p:"joseph-nazareth",via:"법적 계보 (마 1:16) — 성령으로 잉태 (마 1:18–20)",sp:"",
+  sum:"다윗의 자손으로 오신 메시아, 하나님의 아들",
+  body:"예수님은 베들레헴에서 나시고 나사렛에서 자라, 서른 즈음에 요단강에서 세례를 받고 갈릴리와 유대, 사마리아를 다니며 하나님 나라를 가르치고 병든 자를 고치세요. 예루살렘에서 십자가에 못 박히시고 사흘 만에 부활하셔서, 모든 약속과 계보의 마지막 장을 여십니다.",
+  ev:["베들레헴에서 탄생 (눅 2장; 마 2장)","요단강에서 세례, 광야에서 시험 (마 3–4장)","산상수훈과 비유, 이적 (마 5–7장 외)","십자가와 부활 (마 27–28장)"],
+  vs:[["마 1:1","아브라함의 자손 다윗의 자손 예수 그리스도의 계보라"],["눅 2:11","오늘 다윗의 동네에 너희를 위하여 구주가 나셨으니"],["요 14:6","내가 곧 길이요 진리요 생명이니"]],
+  pl:["bethlehem","nazareth","capernaum","jerusalem","olives"],link:[["🧭 예수님의 공생애 동선 12지점","bible-map-jesus-route.html"],["🧭 시대별 세력도: 예수 시대","bible-map-eras.html#jesus"]]},
+ {id:"peter",ko:"베드로",era:"church",role:"예수와 사도",p:"",sp:"(장모 언급, 마 8:14)",
+  sum:"갈릴리 어부에서 초대교회의 대표 사도가 된 시몬",
+  body:"가버나움 근처 벳새다 출신 어부 시몬은 예수님께 '반석'이라는 뜻의 베드로로 불립니다. 세 번 예수님을 부인했지만 부활하신 주님이 그를 회복시키셨고, 오순절에 설교해 삼천 명이 세례를 받아요. 고넬료 집에서 이방인에게 복음이 열리는 장면도 그가 증인이에요.",
+  ev:["예수님이 그물을 버려두고 따르라고 부르심 (마 4:18–20)","믿음의 고백, 반석 선언 (마 16:13–20)","오순절 설교 (행 2장)","고넬료 가정에 복음을 전함 (행 10장)"],
+  vs:[["마 16:16","주는 그리스도시요 살아 계신 하나님의 아들이시니이다"],["요 21:15–17","내 양을 먹이라"],["행 2:38","회개하여 … 세례를 받으라"]],pl:["capernaum","bethsaida","galilee-sea","joppa","caesarea","rome"]},
+ {id:"john-apostle",ko:"사도 요한",era:"church",role:"예수와 사도",p:"",
+  sum:"'예수께서 사랑하시는 제자', 요한복음·요한서신·계시록의 저자로 전해지는 사도",
+  body:"세베대의 아들이자 어부였던 요한은 예수님의 가장 가까운 세 제자 중 하나였고, 십자가 곁에서 마리아를 부탁받습니다. 전통은 그가 에베소에서 사역하다 밧모 섬에 유배되어 계시록을 받았다고 전해요.",
+  ev:["그물을 버려두고 예수님을 따름 (마 4:21–22)","십자가 곁에서 마리아를 부탁받음 (요 19:26–27)","밧모 섬에서 계시를 받음 (계 1:9)"],
+  vs:[["요 21:24","이 일들을 증언한 제자가 이 사람이라"],["요일 1:1","태초부터 있는 생명의 말씀"],["계 1:9","밧모라 하는 섬에 있었더니"]],pl:["capernaum","ephesus","patmos"]},
+ {id:"paul",ko:"바울",era:"church",role:"예수와 사도",p:"benjamin",via:"베냐민 지파 (빌 3:5)",
+  sum:"다메섹에서 부활하신 주님을 만나 이방인의 사도가 된 사람",
+  body:"다소에서 태어난 바리새인 사울은 교회를 박해하러 가던 다메섹 도상에서 예수님을 만납니다. 이후 안디옥 교회의 파송으로 세 차례 전도여행을 하며 소아시아와 유럽 곳곳에 교회를 세우고, 많은 서신을 남겼어요. 마지막은 로마에서 가택연금 중에도 복음을 전하는 모습이에요.",
+  ev:["다메섹 도상의 회심 (행 9장)","안디옥 교회의 파송, 1차 전도여행 (행 13–14장)","2·3차 전도여행과 서신 (행 15–21장)","로마로 압송되어 복음 전함 (행 27–28장)"],
+  vs:[["행 9:3–6","다메섹 도상에서 예수님을 만남"],["빌 3:5–8","베냐민 지파 … 그리스도를 위하여 해로 여김"],["롬 1:16","내가 복음을 부끄러워하지 아니하노니"]],
+  pl:["tarsus","damascus","antioch","ephesus","philippi","corinth","athens","rome"],link:[["⛵ 바울의 전도여행과 로마행","bible-map-paul-journeys.html"],["🧭 시대별 세력도: 교회","bible-map-eras.html#church"]]}
+];
+
+/* ───────── 가공 ───────── */
+const roleList=["족장·조상","사사·지도자","왕","선지자","제사장","여성","예수와 사도"];
+const P=new Map();
+FULL.forEach(f=>P.set(f.id,{...f}));
+MINI.forEach(m=>{ if(P.has(m[0])) return;
+  P.set(m[0],{id:m[0],ko:m[1],p:m[2],era:m[3],role:m[4],sum:m[5],ref:m[6],via:m[7]||"",mini:true,pl:[]}); });
+/* 계보 연결 보정: 아담 */
+P.get("adam").p="";
+const kids={};
+P.forEach(x=>{ if(x.p){ (kids[x.p]=kids[x.p]||[]).push(x.id);} });
+/* 형제 순서: 지정된 순서 목록 */
+const ORDER={adam:["cain","abel","seth"],noah:["shem","ham","japheth"],abraham:["ishmael","isaac"],isaac:["esau","jacob"],
+ jacob:["reuben","simeon","levi","judah","dan","naphtali","gad","asher","issachar","zebulun","joseph","benjamin"],
+ levi:["moses","aaron"],joseph:["manasseh-son","ephraim"]};
+Object.keys(ORDER).forEach(k=>{ const arr=kids[k]||[]; arr.sort((a,b)=>{const ia=ORDER[k].indexOf(a),ib=ORDER[k].indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)}); });
+const main=new Set(); { let c="jesus"; while(c){ main.add(c); c=P.get(c).p; } }
+function anc(id){ const out=[]; let c=P.get(id).p; while(c){ out.unshift(c); c=P.get(c).p; } return out; }
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const $=id=>document.getElementById(id);
+const placeLink=id=>"bible-map-places.html#place="+id;
+const PLACE_KO={ur:"우르",haran:"하란",ararat:"아라랏 산지",hebron:"헤브론",beersheba:"브엘세바",shechem:"세겜",bethel:"벧엘",egypt:"애굽",goshen:"고센",sinai:"시내산",nebo:"느보산","red-sea":"홍해",jordan:"요단강",jericho:"여리고",shiloh:"실로",tabor:"다볼산",megiddo:"므깃도",bethlehem:"베들레헴",jerusalem:"예루살렘",zion:"시온산",carmel:"갈멜산",sidon:"시돈",samaria:"사마리아",nineveh:"니느웨",babylon:"바벨론",susa:"수산",joppa:"욥바",nazareth:"나사렛",capernaum:"가버나움",bethsaida:"벳새다","galilee-sea":"갈릴리 바다",olives:"감람산",caesarea:"가이사랴",tarsus:"다소",damascus:"다메섹",antioch:"안디옥",ephesus:"에베소",philippi:"빌립보",corinth:"고린도",athens:"아덴",rome:"로마",patmos:"밧모 섬"};
+
+/* 가족 관계 */
+function family(id){
+  const x=P.get(id); const f=[];
+  if(x.p) f.push(["부모 계보",[x.p]]);
+  const k=kids[id]||[]; if(k.length) f.push(["자녀 계보",k]);
+  return f;
+}
+
+/* ───────── 히어로 통계 ───────── */
+$("stats").innerHTML=[[P.size,"수록 인물"],[ERAS.length,"시대"],[main.size-1,"예수님까지의 이름(세대)"]]
+  .map(a=>`<div><b>${a[0]}</b><span>${a[1]}</span></div>`).join("");
+
+/* ───────── 계보도 ───────── */
+const open=new Set();
+function nodeHtml(id){
+  const x=P.get(id), ks=kids[id]||[];
+  const mk=main.has(id)?ks.find(k=>main.has(k)):null;
+  const side=mk?ks.filter(k=>k!==mk):ks;
+  const isOpen=open.has(id);
+  const tg=side.length?`<button class="tg" data-tg="${id}" aria-expanded="${isOpen}" aria-label="${esc(x.ko)} 곁가지 ${isOpen?"접기":"펼치기"}">${isOpen?"▾":"▸"}</button>`:`<span class="tg none"></span>`;
+  const star=main.has(id)?'<span class="tag msg">메시아 계보</span>':'';
+  const cnt=side.length&&!isOpen?` · <span class="cnt">${mk?"곁가지":"자녀"} ${side.length}</span>`:"";
+  let h=`<li class="li${main.has(id)?" msg":""}" role="treeitem" aria-expanded="${side.length?isOpen:"false"}"><div class="nrow">${tg}<button class="nm" data-p="${id}">${esc(x.ko)}</button>${star}<span class="mini">${esc(x.role)}${cnt}</span></div>`;
+  if(x.via) h+=`<div class="via">↳ ${esc(x.via)}</div>`;
+  if(side.length&&isOpen) h+=`<ul role="group">${side.map(nodeHtml).join("")}</ul>`;
+  h+="</li>";
+  if(mk) h+=nodeHtml(mk);
+  return h;
+}
+function renderTree(){ $("treeBox").innerHTML=`<ul role="group">${nodeHtml("adam")}</ul>`; }
+$("treeBox").addEventListener("click",e=>{
+  const t=e.target.closest("[data-tg]"); if(t){ const id=t.dataset.tg; open.has(id)?open.delete(id):open.add(id); renderTree(); const b=document.querySelector(`[data-tg="${id}"]`); b&&b.focus(); return; }
+  const n=e.target.closest("[data-p]"); if(n) openSheet(n.dataset.p);
+});
+$("bMsg").onclick=()=>{ open.clear(); renderTree(); };
+$("bAll").onclick=()=>{ P.forEach((x,i)=>{ if((kids[i]||[]).length) open.add(i); }); renderTree(); };
+renderTree();
+
+/* 계보 밖 인물 */
+const outside=[...P.values()].filter(x=>!x.p&&x.id!=="adam");
+$("othCnt").textContent=`(${outside.length}명)`;
+$("others").innerHTML=outside.map(x=>`<button class="chip" data-p="${x.id}">${esc(x.ko)}</button>`).join("");
+$("others").addEventListener("click",e=>{const n=e.target.closest("[data-p]"); if(n) openSheet(n.dataset.p);});
+
+/* ───────── 오늘의 인물 ───────── */
+const spotPool=FULL.map(f=>f.id);
+let spotIdx=Math.floor(Date.now()/86400000)%spotPool.length;
+function renderSpot(){
+  const x=P.get(spotPool[spotIdx]);
+  $("spotMain").innerHTML=`<div class="row"><span class="tag era">${esc(EID[x.era].name)}</span><span class="tag">${esc(x.role)}</span>${main.has(x.id)?'<span class="tag msg">메시아 계보</span>':''}</div>
+   <h3>${esc(x.ko)}</h3><p class="sum">${esc(x.sum)}</p>
+   <div class="row"><button class="btn" data-p="${x.id}" style="background:var(--ink);color:#fff">자세히 보기</button><button class="chip" id="nextSpot">다른 인물 ↻</button></div>`;
+  const rel=[...(x.p?[x.p]:[]),...(kids[x.id]||[]).slice(0,4)];
+  $("spotSide").innerHTML=`<h4>이 사람과 이어진 인물</h4><div class="row">${rel.length?rel.map(i=>`<button class="chip" data-p="${i}">${esc(P.get(i).ko)}</button>`).join(""):'<span class="cnt">계보상 직접 연결된 인물이 없어요. 시대 타임라인에서 같은 시대 사람을 찾아보세요.</span>'}</div>`;
+}
+$("now").addEventListener("click",e=>{
+  if(e.target.id==="nextSpot"){ spotIdx=(spotIdx+1)%spotPool.length; renderSpot(); return; }
+  const n=e.target.closest("[data-p]"); if(n) openSheet(n.dataset.p);
+});
+renderSpot();
+
+/* ───────── 인물 목록 ───────── */
+let fe="all", fr="all", fq="";
+function chips(el,items,cur,attr){ el.innerHTML=items.map(([v,l])=>`<button class="chip${cur===v?" on":""}" data-${attr}="${esc(v)}" aria-pressed="${cur===v}">${esc(l)}</button>`).join(""); }
+function renderFilters(){
+  chips($("fEra"),[["all","전체 시대"],...ERAS.map(e=>[e.id,e.name])],fe,"e");
+  chips($("fRole"),[["all","전체 역할"],...roleList.map(r=>[r,r])],fr,"r");
+}
+function renderGrid(){
+  const q=fq.trim().toLowerCase();
+  const arr=[...P.values()].filter(x=>(fe==="all"||x.era===fe)&&(fr==="all"||x.role===fr)&&
+    (!q||(x.ko+" "+x.sum+" "+x.role+" "+(x.body||"")).toLowerCase().includes(q)));
+  $("grid").innerHTML=arr.length?arr.map(x=>`<button class="pc" data-p="${x.id}"><b>${esc(x.ko)}</b><div class="s">${esc(x.sum)}</div><span class="tag era">${esc(EID[x.era].name)}</span> <span class="tag">${esc(x.role)}</span></button>`).join(""):'<div class="empty">조건에 맞는 인물이 없어요.</div>';
+}
+$("fEra").onclick=e=>{const b=e.target.closest("[data-e]"); if(b){fe=b.dataset.e; renderFilters(); renderGrid();}};
+$("fRole").onclick=e=>{const b=e.target.closest("[data-r]"); if(b){fr=b.dataset.r; renderFilters(); renderGrid();}};
+$("q").oninput=e=>{fq=e.target.value; renderGrid();};
+$("grid").onclick=e=>{const n=e.target.closest("[data-p]"); if(n) openSheet(n.dataset.p);};
+renderFilters(); renderGrid();
+
+/* ───────── 타임라인 ───────── */
+$("tl").innerHTML=ERAS.map(e=>{
+  const ppl=[...P.values()].filter(x=>x.era===e.id&&!x.mini);
+  return `<div class="eracard"><h3>${esc(e.name)}</h3><div class="yr">${esc(e.yr)}</div><p>${esc(e.sum)}</p>
+   <div class="row">${ppl.length?ppl.map(x=>`<button class="chip" data-p="${x.id}">${esc(x.ko.split(" (")[0])}</button>`).join(""):'<span class="cnt">상세 인물은 목록의 계보 이름들을 확인하세요.</span>'}</div>
+   <a class="mp" href="bible-map-eras.html#${e.id}">🧭 이 시대 지도 보기 →</a></div>`; }).join("");
+$("tl").onclick=e=>{const n=e.target.closest("[data-p]"); if(n) openSheet(n.dataset.p);};
+
+/* ───────── 언약의 흐름 ───────── */
+const COV=[
+ ["창 3:15","여자의 후손 약속","아담과 하와가 타락한 자리에서 하나님은 여자의 후손이 뱀의 머리를 상하게 하리라고 약속하세요. 이 약속이 이후 모든 계보를 끌고 가는 첫 줄기예요.",["adam","eve","seth"]],
+ ["창 9:8–17","노아 언약","홍수 후 하나님은 다시는 물로 모든 육체를 멸하지 않겠다고 약속하시고 무지개를 증거로 주세요.",["noah","shem"]],
+ ["창 12·15·17장","아브라함 언약","땅과 후손, 모든 민족에게 복이 되리라는 약속. 믿음이 의로 여겨지고 할례가 표징이 돼요.",["abraham","isaac","jacob"]],
+ ["출 19–24장","시내산 언약","애굽에서 건져 내신 백성에게 십계명과 율법을 주시고 '제사장 나라'로 부르세요.",["moses","aaron","joshua"]],
+ ["삼하 7장","다윗 언약","다윗의 집과 나라가 영원히 보전되리라는 약속. 이 약속이 메시아 기대의 뿌리예요.",["david","solomon","hezekiah"]],
+ ["렘 31:31–34","새 언약","돌판이 아니라 마음에 새겨지는 언약. 신약은 예수님의 피로 이 언약이 이루어졌다고 말해요(눅 22:20).",["jeremiah","jesus","paul"]]
+];
+$("cov").innerHTML=COV.map((c,i)=>`<div class="cv"><small>${i+1} · ${esc(c[0])}</small><h3>${esc(c[1])}</h3><p>${esc(c[2])}</p><div class="row">${c[3].map(id=>`<button class="chip" data-p="${id}">${esc(P.get(id).ko.split(" (")[0])}</button>`).join("")}</div></div>`).join("");
+$("cov").onclick=e=>{const n=e.target.closest("[data-p]"); if(n) openSheet(n.dataset.p);};
+
+/* ───────── 상세 시트 ───────── */
+let lastFocus=null;
+function openSheet(id,fromHash){
+  const x=P.get(id); if(!x) return;
+  const e=EID[x.era];
+  const a=anc(id);
+  const fam=family(id);
+  const chipBtn=i=>`<button class="chip" data-p="${i}">${esc(P.get(i).ko.split(" (")[0])}</button>`;
+  let h=`<div class="grab"></div><div class="sh-top"><h2 id="shName">${esc(x.ko)}</h2><button class="x" id="shX" aria-label="닫기">✕</button></div>
+   <div class="sh-tags"><span class="tag era">${esc(e.name)}</span><span class="tag">${esc(x.role)}</span>${main.has(id)?'<span class="tag msg">메시아 계보</span>':''}</div>
+   <p class="lead">${esc(x.sum)}</p>`;
+  if(x.body) h+=`<p>${esc(x.body)}</p>`;
+  if(x.ref) h+=`<h4>관련 구절</h4><div class="vs"><div><b>${esc(x.ref)}</b></div></div>`;
+  if(a.length){
+    h+=`<h4>계보 경로 (아담부터)</h4><div class="path">${a.map(i=>`<button data-p="${i}">${esc(P.get(i).ko.split(" (")[0])}</button><i>›</i>`).join("")}<b>${esc(x.ko.split(" (")[0])}</b></div>`;
+    if(x.via) h+=`<p style="font-size:.82rem;color:var(--sub);margin-top:6px">↳ ${esc(x.via)}</p>`;
+  } else if(x.via){ h+=`<p style="font-size:.82rem;color:var(--sub)">↳ ${esc(x.via)}</p>`; }
+  if(fam.length||x.sp){
+    h+=`<h4>가족과 계보</h4><div class="fam">`;
+    if(x.sp) h+=`<div><em>배우자</em><span>${esc(x.sp)}</span></div>`;
+    fam.forEach(f=>{ h+=`<div><em>${esc(f[0])}</em>${f[1].map(chipBtn).join("")}</div>`; });
+    h+=`</div>`;
+  }
+  if(x.ev) h+=`<h4>주요 장면</h4><ul class="evs">${x.ev.map(v=>`<li>${esc(v)}</li>`).join("")}</ul>`;
+  if(x.vs) h+=`<h4>관련 구절</h4><div class="vs">${x.vs.map(v=>`<div><b>${esc(v[0])}</b>${esc(v[1])}</div>`).join("")}</div>`;
+  const ln=[];
+  (x.pl||[]).forEach(p=>ln.push([`📍 ${PLACE_KO[p]||p} — 지명 사전`,placeLink(p)]));
+  (x.link||[]).forEach(l=>ln.push(l));
+  ln.push([`🧭 ${e.name} 시대 지도`,"bible-map-eras.html#"+x.era]);
+  h+=`<h4>이어서 보기</h4><div class="links">${ln.map(l=>`<a href="${esc(l[1])}">${esc(l[0])}<span>→</span></a>`).join("")}</div>`;
+  const sh=$("sheet"); lastFocus=lastFocus||document.activeElement;
+  sh.innerHTML=h; sh.hidden=false; $("scrim").hidden=false; sh.scrollTop=0; document.body.style.overflow="hidden";
+  $("shX").focus();
+  if(!fromHash) history.replaceState(null,"","#p="+id);
+}
+function closeSheet(){
+  $("sheet").hidden=true; $("scrim").hidden=true; document.body.style.overflow="";
+  if(location.hash.startsWith("#p=")) history.replaceState(null,"",location.pathname+location.search);
+  if(lastFocus&&lastFocus.focus){ try{lastFocus.focus();}catch(_){} } lastFocus=null;
+}
+$("sheet").addEventListener("click",e=>{
+  if(e.target.closest("#shX")) return closeSheet();
+  const n=e.target.closest("[data-p]"); if(n) openSheet(n.dataset.p);
+});
+$("scrim").onclick=closeSheet;
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&!$("sheet").hidden) closeSheet(); });
+function fromHash(){ const m=/^#p=([a-z0-9-]+)$/.exec(location.hash); if(m&&P.has(m[1])) openSheet(m[1],true); }
+addEventListener("hashchange",fromHash); fromHash();
+
+/* 상단 메뉴 현재 구역 표시 */
+const secs=["now","tree","list","timeline","covenant"].map(id=>$(id));
+const links=[...document.querySelectorAll(".nav a.m")];
+if("IntersectionObserver" in window){
+  const io=new IntersectionObserver(es=>es.forEach(en=>{ if(en.isIntersecting){ links.forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+en.target.id)); } }),{rootMargin:"-30% 0px -60% 0px"});
+  secs.forEach(s=>io.observe(s));
+}
+</script>
+</body>
+</html>
