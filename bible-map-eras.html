@@ -599,7 +599,7 @@ function drawEra(i,animate){
   document.getElementById("ecPill").textContent=e.name+" 시대";
   document.getElementById("ecTtl").textContent=e.years;
   document.getElementById("ecText").textContent=e.summary;
-  const rl=ROUTE_LINKS[e.id]||[], el=document.getElementById("ecLinks");
+  const rl=(ROUTE_LINKS[e.id]||[]).concat([["🕰 이 시대 인물의 연대·거주지 ›","bible-people-genealogy.html#life"]]), el=document.getElementById("ecLinks");
   el.innerHTML=rl.map(([t,h])=>`<a href="${h}">${esc(t)}</a>`).join("")
     +(e.capitals?`<a href="#" class="sub" data-act="cap">🏛 수도 이동 ${e.capitals.map(c=>esc(c[0])).join("→")}</a>`:"")
     +(e.battles?`<a href="#" class="sub" data-act="battle">⚔ 전쟁 지점 ${e.battles.length}곳</a>`:"");

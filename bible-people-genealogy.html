@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>성경 인물 계보 — 아담에서 예수님까지</title>
 <meta name="description" content="아담에서 예수님까지 이어지는 성경 인물 계보도와, 인물별 시대·가족·주요 장면·관련 구절·연결 지명을 한곳에서 찾아보는 페이지.">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <style>
 :root{
   --bg:#f5f1e7; --panel:#fffdf7; --ink:#2f2a22; --sub:#776b57; --line:#e3d9c3;
@@ -152,6 +153,70 @@ footer a{color:var(--blue)}
 .fam{display:grid;gap:6px;font-size:.88rem}
 .fam div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .fam em{font-style:normal;color:var(--sub);min-width:46px;font-size:.8rem}
+
+/* 연대·거주지 지도 */
+#life .lf{display:flex;height:min(80vh,740px);min-height:540px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel);box-shadow:var(--shadow)}
+.lf-tl{flex:0 0 330px;min-width:0;display:flex;flex-direction:column;border-right:1px solid var(--line)}
+.lf-ctl{padding:10px 12px 8px;border-bottom:1px solid var(--line);background:#fbf5e4}
+.lf-yr{display:flex;align-items:center;gap:6px}
+.lf-yr b{flex:1;text-align:center;font-size:1.2rem;font-weight:900;color:var(--accent);white-space:nowrap}
+.lf-yr button{flex:0 0 auto;min-width:36px;height:34px;border:1px solid var(--line);background:#fff;border-radius:10px;font-weight:800}
+.lf-yr button:hover{background:var(--gold-soft)}
+.lf-yr .lf-play{padding:0 10px;font-size:.78rem;background:var(--ink);color:#fff;border-color:var(--ink)}
+.lf-era{font-size:.76rem;color:var(--sub);text-align:center;min-height:1.2em;margin-top:2px}
+.lf-ctl input[type=range]{width:100%;margin-top:4px;accent-color:var(--accent)}
+.lf-scroll{flex:1;overflow:auto;position:relative;overscroll-behavior:contain}
+.lf-inner{position:relative;cursor:crosshair}
+.lf-band{position:absolute;left:0;width:15px;color:#fff;font-size:.6rem;font-weight:800;writing-mode:vertical-rl;text-align:center;overflow:hidden;line-height:15px;letter-spacing:.05em;border-bottom:1px solid rgba(255,255,255,.5)}
+.lf-tick{position:absolute;left:15px;right:0;border-top:1px dashed #e4d9bf;pointer-events:none}
+.lf-tick span{position:absolute;left:3px;top:1px;font-size:.62rem;color:var(--sub);white-space:nowrap}
+.lf-bar{position:absolute;border:0;border-radius:7px;color:#fff;font-size:.7rem;font-weight:800;line-height:1.15;padding:3px 2px;overflow:hidden;word-break:keep-all;text-align:center;display:flex;align-items:flex-start;justify-content:center;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.lf-bar.act{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.28) 0 5px,transparent 5px 10px)}
+.lf-bar.live{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--c),0 2px 6px rgba(0,0,0,.3);z-index:2}
+.lf-bar.sel{outline:3px solid var(--ink);outline-offset:1px;z-index:3}
+.lf-cur{position:absolute;left:0;right:0;border-top:2px solid var(--accent);z-index:5;pointer-events:none}
+.lf-cur span{position:absolute;right:2px;top:-17px;background:var(--accent);color:#fff;font-size:.66rem;font-weight:800;padding:1px 6px;border-radius:6px;white-space:nowrap}
+.lf-map{flex:1;min-width:0;position:relative}
+#lfMap{position:absolute;inset:0;background:#a5c3d9;z-index:0}
+.lf-fab{position:absolute;right:10px;top:76px;z-index:600}
+.lf-fab button{width:44px;height:44px;border:0;border-radius:12px;background:var(--ink);color:#fff;font-size:.66rem;font-weight:800;line-height:1.15;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.lf-card{position:absolute;left:10px;right:10px;bottom:10px;z-index:700;background:rgba(36,32,27,.95);color:#f4efe4;border-radius:14px;padding:11px 14px;max-height:42%;overflow:auto;box-shadow:0 10px 26px rgba(0,0,0,.35)}
+.lf-ch{display:flex;align-items:baseline;gap:8px;font-size:.82rem;color:#cfc6b6}
+.lf-ch b{font-size:1rem;color:#e8cf8a}
+.lf-alive{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.lf-alive button{border:0;border-radius:999px;padding:3px 10px;font-size:.78rem;font-weight:800;background:var(--c);color:#fff;opacity:.92}
+.lf-alive button.sel{outline:2px solid #fff;opacity:1}
+.lf-sel{margin-top:9px;padding-top:9px;border-top:1px solid rgba(255,255,255,.16)}
+.lf-st{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.lf-st h3{font-size:1.1rem;font-weight:900}
+.lf-st .d{font-size:.8rem;color:#e8cf8a;font-weight:800}
+.lf-sum{font-size:.84rem;color:#d9d0be;margin-top:3px}
+.lf-stays{list-style:none;margin-top:7px;display:grid;gap:2px}
+.lf-stays li{display:flex;gap:8px;align-items:baseline;font-size:.8rem;padding:4px 6px;border-radius:8px;cursor:pointer;color:#cfc6b6}
+.lf-stays li:hover{background:rgba(255,255,255,.07)}
+.lf-stays li.cur{background:rgba(232,207,138,.18);color:#fff}
+.lf-stays .y{flex:0 0 72px;font-weight:800;color:#e8cf8a}
+.lf-stays small{color:#a39a88}
+.lf-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.lf-act button,.lf-act a{font-size:.8rem;font-weight:800;color:#e8cf8a;background:none;border:1px solid rgba(232,207,138,.5);border-radius:999px;padding:4px 12px;text-decoration:none}
+.lf-act button:hover,.lf-act a:hover{background:rgba(232,207,138,.15)}
+.lf-hint{margin-top:8px;font-size:.78rem;color:#a39a88}
+.lf-ico{background:none!important;border:0!important}
+.lf-pin{position:relative;width:0;height:0}
+.lf-pin>i{position:absolute;left:-6px;top:-6px;width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid var(--c,#555);box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.lf-pin .lf-pl{position:absolute;left:-40px;width:80px;top:9px;text-align:center;font-size:.68rem;font-weight:700;color:#4a4233;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;white-space:nowrap}
+.lf-pin .lf-chips{position:absolute;left:10px;top:0;display:flex;flex-direction:column;gap:2px;transform:translateY(-50%)}
+.lf-chip{display:block;white-space:nowrap;border:0;font-size:.74rem;font-weight:800;color:#fff;background:var(--c);border-radius:999px;padding:1px 9px;box-shadow:0 1px 4px rgba(0,0,0,.35);cursor:pointer}
+.lf-chip.sel{outline:2px solid #fff;box-shadow:0 0 0 4px var(--c);font-size:.8rem}
+.lf-num{width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;font-size:.7rem;font-weight:800;display:grid;place-items:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);transform:translate(-24px,-24px);cursor:pointer}
+@media (max-width:860px){
+  #life .lf{flex-direction:column;height:auto;min-height:0}
+  .lf-map{order:-1;flex:none;display:flex;flex-direction:column}
+  #lfMap{position:relative;inset:auto;height:min(46vh,340px);flex:none}
+  .lf-card{position:static;border-radius:0;max-height:230px;padding:9px 11px;box-shadow:none}
+  .lf-tl{flex:none;height:min(58vh,420px);border-right:0;border-top:1px solid var(--line)}
+  .lf-fab{top:10px}
+}
 </style>
 </head>
 <body>
@@ -162,6 +227,7 @@ footer a{color:var(--blue)}
     <a class="m" href="#now">오늘의 인물</a>
     <a class="m" href="#tree">계보도</a>
     <a class="m" href="#list">인물 목록</a>
+    <a class="m" href="#life">연대·거주지 지도</a>
     <a class="m" href="#timeline">시대 타임라인</a>
     <a class="m" href="#covenant">언약의 흐름</a>
     <a class="back" href="bible66-biblical-background.html">← 성경 66권</a>
@@ -177,6 +243,7 @@ footer a{color:var(--blue)}
     <div class="cta">
       <a class="btn" href="#tree">계보도 보기</a>
       <a class="btn ghost" href="#list">인물 찾아보기</a>
+      <a class="btn ghost" href="#life">연대·거주지 지도</a>
     </div>
   </div>
 </header>
@@ -215,13 +282,33 @@ footer a{color:var(--blue)}
     <div class="grid" id="grid"></div>
   </section>
 
+  <section class="blk" id="life">
+    <div class="sec-h"><small>04 · 연대·거주지 지도</small><h2>누가, 언제, 어디서 살았을까</h2><p>왼쪽 연대표에서 해(年)를 고르거나 인물 막대를 누르면, 가운데 지도에 그 해에 살아 있던 사람들이 머문 곳이 나타나요. 인물을 고르면 일생의 이동 경로(번호)가 이어져요.</p></div>
+    <div class="lf" id="lf">
+      <aside class="lf-tl" aria-label="연대표">
+        <div class="lf-ctl">
+          <div class="lf-yr"><button id="lfPrev" aria-label="50년 전으로" title="50년 전">«</button><b id="lfYear">BC 1000</b><button id="lfNext" aria-label="50년 뒤로" title="50년 뒤">»</button><button id="lfPlay" class="lf-play">▶ 흐르기</button></div>
+          <div class="lf-era" id="lfEra"></div>
+          <input type="range" id="lfRange" min="-2200" max="110" step="1" value="-1000" aria-label="연도 선택">
+        </div>
+        <div class="lf-scroll" id="lfScroll"><div class="lf-inner" id="lfInner"></div></div>
+      </aside>
+      <div class="lf-map">
+        <div id="lfMap" role="application" aria-label="인물 거주지 지도"></div>
+        <div class="lf-fab"><button id="lfFit" title="지도를 현재 인물·장소에 맞추기">전체<br>보기</button></div>
+        <section class="lf-card" id="lfCard" aria-live="polite"></section>
+      </div>
+    </div>
+    <div class="note" id="lfNote"><b>연대 기준</b> — 초기 출애굽설(BC 1446)과 전통 연대를 따랐어요. 학자마다 수십~수백 년까지 다를 수 있어서 모든 연대는 '대략'이에요. 줄무늬 막대는 생몰 연대가 알려지지 않아 '활동 시기'만 표시한 인물이고, 지도의 위치는 성경 기록과 전승에 따른 대략적인 장소예요.</div>
+  </section>
+
   <section class="blk" id="timeline">
-    <div class="sec-h"><small>04 · 시대 타임라인</small><h2>시대별로 보는 인물</h2><p>연대는 대략적인 값이고 학설에 따라 달라요. 시대 이름을 누르면 그 시대의 지도 페이지로 이어져요.</p></div>
+    <div class="sec-h"><small>05 · 시대 타임라인</small><h2>시대별로 보는 인물</h2><p>연대는 대략적인 값이고 학설에 따라 달라요. 시대 이름을 누르면 그 시대의 지도 페이지로 이어져요.</p></div>
     <div class="tl" id="tl"></div>
   </section>
 
   <section class="blk" id="covenant">
-    <div class="sec-h"><small>05 · 핵심 장면</small><h2>계보를 꿰뚫는 언약의 흐름</h2><p>하나님이 한 사람을 부르고 약속하시며 계보가 이어져 가는 큰 장면 여섯 개예요.</p></div>
+    <div class="sec-h"><small>06 · 핵심 장면</small><h2>계보를 꿰뚫는 언약의 흐름</h2><p>하나님이 한 사람을 부르고 약속하시며 계보가 이어져 가는 큰 장면 여섯 개예요.</p></div>
     <div class="cov" id="cov"></div>
   </section>
 
@@ -237,6 +324,8 @@ footer a{color:var(--blue)}
 <div class="scrim" id="scrim" hidden></div>
 <aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shName" hidden></aside>
 
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="bible-map-tiles.js"></script>
 <script>
 /* ───────── 데이터 ─────────
  ERAS: 시대 (id는 bible-map-eras.html 해시와 동일)
@@ -719,6 +808,7 @@ function openSheet(id,fromHash){
   const ln=[];
   (x.pl||[]).forEach(p=>ln.push([`📍 ${PLACE_KO[p]||p} — 지명 사전`,placeLink(p)]));
   (x.link||[]).forEach(l=>ln.push(l));
+  if(window.LIFE_IDS&&LIFE_IDS.has(id)) ln.unshift(["🕰 연대·거주지 지도에서 보기","#life="+id]);
   ln.push([`🧭 ${e.name} 시대 지도`,"bible-map-eras.html#"+x.era]);
   h+=`<h4>이어서 보기</h4><div class="links">${ln.map(l=>`<a href="${esc(l[1])}">${esc(l[0])}<span>→</span></a>`).join("")}</div>`;
   const sh=$("sheet"); lastFocus=lastFocus||document.activeElement;
@@ -741,12 +831,287 @@ function fromHash(){ const m=/^#p=([a-z0-9-]+)$/.exec(location.hash); if(m&&P.ha
 addEventListener("hashchange",fromHash); fromHash();
 
 /* 상단 메뉴 현재 구역 표시 */
-const secs=["now","tree","list","timeline","covenant"].map(id=>$(id));
+const secs=["now","tree","list","life","timeline","covenant"].map(id=>$(id));
 const links=[...document.querySelectorAll(".nav a.m")];
 if("IntersectionObserver" in window){
   const io=new IntersectionObserver(es=>es.forEach(en=>{ if(en.isIntersecting){ links.forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+en.target.id)); } }),{rootMargin:"-30% 0px -60% 0px"});
   secs.forEach(s=>io.observe(s));
 }
+
+/* ───────── 연대·거주지 지도 ─────────
+ 연도는 정수(BC는 음수, AD는 양수). from~to는 생몰(act:true면 활동 시기). 모든 값은 대략값.
+ PL: 장소 [이름, 위도, 경도, 지명사전 id]   LIFE: 인물별 거주지 목록 [시작연도, 장소, 설명, 구절] — 시작연도부터 다음 항목 전까지 그곳에 있었다고 봄 */
+(function(){
+const PL={
+ ur:["우르",30.962,46.103,"ur"],haran:["하란",36.865,39.031,"haran"],shechem:["세겜",32.214,35.282,"shechem"],bethel:["벧엘",31.93,35.222,"bethel"],
+ egypt:["애굽",30.05,31.24,"egypt"],goshen:["고센",30.75,31.75,"goshen"],hebron:["헤브론",31.524,35.11,"hebron"],beersheba:["브엘세바",31.245,34.84,"beersheba"],
+ gerar:["그랄",31.38,34.44,""],jerusalem:["예루살렘",31.778,35.235,"jerusalem"],bethlehem:["베들레헴",31.705,35.2,"bethlehem"],midian:["미디안",28.5,35.0,""],
+ sinai:["시내산",28.539,33.975,"sinai"],kadesh:["가데스 바네아",30.65,34.45,""],jericho:["여리고",31.871,35.444,"jericho"],shiloh:["실로",32.056,35.289,"shiloh"],
+ timnathserah:["딤낫세라",32.1,35.14,""],tabor:["다볼산",32.687,35.39,"tabor"],ophrah:["오브라",32.58,35.36,""],jezreel:["이스르엘 골짜기",32.56,35.33,""],
+ zorah:["소라",31.76,34.98,""],timnah:["딤나",31.78,34.88,""],gaza:["가사",31.5,34.47,""],ramah:["라마",31.86,35.23,""],mizpah:["미스바",31.89,35.22,""],
+ gibeah:["기브아",31.83,35.24,""],gibeon:["기브온",31.85,35.18,""],gilboa:["길보아 산",32.5,35.41,""],elah:["엘라 골짜기",31.69,34.97,""],engedi:["엔게디",31.46,35.39,""],
+ ziklag:["시글락",31.38,34.85,""],moab:["모압",31.5,35.8,""],tishbe:["디셉(길르앗)",32.45,35.75,""],cherith:["그릿 시냇가",32.38,35.6,""],zarephath:["사르밧",33.45,35.29,""],
+ carmel:["갈멜산",32.665,35.09,"carmel"],abelmeholah:["아벨므홀라",32.4,35.5,""],jordan:["요단강",32.31,35.57,"jordan"],shunem:["수넴",32.6,35.32,""],damascus:["다메섹",33.513,36.292,"damascus"],
+ samaria:["사마리아",32.276,35.197,"samaria"],gathhepher:["가드헤벨",32.75,35.33,""],joppa:["욥바",32.054,34.752,"joppa"],nineveh:["니느웨",36.359,43.152,"nineveh"],
+ tekoa:["드고아",31.62,35.22,""],anathoth:["아나돗",31.82,35.26,""],tahpanhes:["답바네스(애굽)",30.9,32.0,""],babylon:["바벨론",32.536,44.421,"babylon"],
+ chebar:["그발 강가",32.1,45.2,""],susa:["수산",32.19,48.257,"susa"],einkarem:["유대 산골(엔게렘)",31.765,35.16,""],wilderness:["유대 광야",31.75,35.35,""],
+ machaerus:["마케루스 요새",31.57,35.64,""],nazareth:["나사렛",32.7,35.297,"nazareth"],cana:["가나",32.747,35.339,"cana"],capernaum:["가버나움",32.881,35.575,"capernaum"],
+ bethsaida:["벳새다",32.91,35.63,"bethsaida"],tarsus:["다소",36.918,34.895,"tarsus"],cyprus:["구브로",35.1,33.4,"cyprus"],antioch:["수리아 안디옥",36.202,36.16,"antioch"],
+ philippi:["빌립보",41.013,24.286,"philippi"],athens:["아덴",37.972,23.726,"athens"],corinth:["고린도",37.906,22.879,"corinth"],ephesus:["에베소",37.941,27.342,"ephesus"],
+ patmos:["밧모 섬",37.315,26.548,"patmos"],rome:["로마",41.893,12.483,"rome"],malta:["멜리데",35.9,14.43,"malta"],caesarea:["가이사랴",32.5,34.892,"caesarea"]
+};
+const S=(y,p,n,r)=>({y:y,p:p,n:n,r:r||""});
+const LIFE=[
+ {id:"abraham",ko:"아브라함",era:"patriarchs",from:-2166,to:-1991,sum:"믿음의 조상. 갈대아 우르에서 부름 받아 가나안으로 떠난 사람",stays:[
+  S(-2166,"ur","우르에서 태어남(갈대아 우르)","창 11:28"),S(-2096,"haran","아버지 데라와 하란으로 이주","창 11:31"),S(-2091,"shechem","75세에 가나안으로 들어와 세겜 땅을 지남","창 12:4–6"),
+  S(-2090,"bethel","벧엘 동쪽에 장막을 치고 제단을 쌓음","창 12:8"),S(-2088,"egypt","기근을 피해 애굽으로 내려감","창 12:10"),S(-2086,"hebron","마므레(헤브론)에 정착","창 13:18"),
+  S(-2066,"beersheba","이삭이 태어난 뒤 브엘세바에 거함","창 21:33"),S(-2050,"jerusalem","모리아 땅에서 이삭을 바침(전통적으로 성전 터)","창 22장"),S(-2030,"hebron","사라가 죽자 막벨라 굴에 장사함","창 23장")]},
+ {id:"isaac",ko:"이삭",era:"patriarchs",from:-2066,to:-1886,sum:"약속의 아들. 가나안 남부 브엘세바·그랄 일대에서 산 족장",stays:[
+  S(-2066,"beersheba","아브라함의 약속의 아들로 태어남","창 21:1–5"),S(-2026,"beersheba","리브가와 결혼(네게브)","창 24장"),S(-2000,"gerar","기근 때 그랄에 머묾","창 26:1–6"),
+  S(-1990,"beersheba","브엘세바에 우물을 파고 정착","창 26:23–25"),S(-1930,"beersheba","에서·야곱에게 축복(노년)","창 27장"),S(-1900,"hebron","헤브론(마므레)에서 말년을 보내고 죽음","창 35:27–29")]},
+ {id:"jacob",ko:"야곱",era:"patriarchs",from:-2006,to:-1859,sum:"이스라엘이라 불린 열두 지파의 아버지",stays:[
+  S(-2006,"beersheba","이삭과 리브가의 아들로 태어남","창 25:24–26"),S(-1930,"bethel","형 에서를 피해 떠나며 벧엘에서 하늘 사닥다리 꿈","창 28:10–22"),
+  S(-1929,"haran","하란의 라반 집에서 20년을 지냄","창 29–31장"),S(-1909,"shechem","귀향하여 얍복 강에서 씨름한 뒤 세겜에 이름","창 32–33장"),S(-1898,"bethel","벧엘로 올라가 제단을 쌓음","창 35:1–7"),
+  S(-1895,"bethlehem","라헬이 에브랏(베들레헴) 길에서 죽음","창 35:19"),S(-1890,"hebron","헤브론으로 돌아와 이삭과 함께 지냄","창 35:27"),S(-1876,"goshen","130세에 애굽 고센으로 이주","창 46–47장")]},
+ {id:"joseph",ko:"요셉",era:"patriarchs",from:-1915,to:-1805,sum:"형들에게 팔려 애굽의 총리가 된 야곱의 아들",stays:[
+  S(-1915,"haran","하란(밧단아람)에서 태어남","창 30:22–24"),S(-1909,"shechem","가족과 함께 가나안으로 돌아옴","창 33장"),S(-1898,"hebron","17세에 헤브론 집에서 형들을 찾아 나섬","창 37:14"),
+  S(-1898,"egypt","형들에게 팔려 보디발의 종이 됨","창 37:28; 39장"),S(-1885,"egypt","30세에 애굽의 총리가 됨","창 41:46"),S(-1876,"egypt","아버지와 형제들을 고센에 정착시킴","창 47:11"),S(-1805,"egypt","110세에 애굽에서 죽음","창 50:26")]},
+ {id:"moses",ko:"모세",era:"exodus",from:-1526,to:-1406,sum:"이스라엘을 애굽에서 이끌어 낸 지도자, 율법을 받은 사람",stays:[
+  S(-1526,"egypt","애굽에서 태어나 바로의 궁에서 자람","출 2장"),S(-1486,"midian","40세에 미디안으로 피신, 40년간 양을 침","출 2:15; 행 7:30"),
+  S(-1446,"egypt","80세에 부름 받아 애굽으로 돌아가 출애굽","출 3–14장"),S(-1445,"sinai","시내산에서 율법과 십계명을 받음","출 19–20장"),S(-1444,"kadesh","가데스 바네아에서 정탐꾼을 보냄, 이후 38년 광야","민 13–14장"),
+  S(-1406,"moab","모압 평지에서 마지막 설교(신명기), 느보산에서 죽음","신 34장")]},
+ {id:"joshua",ko:"여호수아",era:"exodus",from:-1500,to:-1390,sum:"모세의 뒤를 이어 이스라엘을 가나안에 들여보낸 지도자",stays:[
+  S(-1500,"goshen","애굽 고센에서 태어남(추정)",""),S(-1444,"kadesh","정탐꾼 12명 가운데 한 명으로 가나안을 살핌","민 13–14장"),S(-1406,"jericho","요단강을 건너 여리고를 함락","수 3–6장"),
+  S(-1399,"shiloh","실로에 회막을 세우고 땅을 분배","수 18장"),S(-1392,"shechem","세겜에서 언약을 새롭게 함","수 24장"),S(-1390,"timnathserah","딤낫세라에서 110세에 죽음","수 24:29–30")]},
+ {id:"deborah",ko:"드보라",era:"judges",from:-1209,to:-1169,act:true,sum:"종려나무 아래에서 재판하고 바락과 함께 가나안 군대를 물리친 여사사",stays:[
+  S(-1209,"bethel","라마와 벧엘 사이 종려나무 아래에서 재판함","삿 4:4–5"),S(-1200,"tabor","다볼산에서 바락과 함께 시스라를 물리침","삿 4–5장"),S(-1195,"bethel","이후 40년간 땅이 평안함","삿 5:31")]},
+ {id:"gideon",ko:"기드온",era:"judges",from:-1170,to:-1129,act:true,sum:"300명으로 미디안 대군을 물리친 사사",stays:[
+  S(-1170,"ophrah","오브라에서 여호와의 사자에게 부름 받음","삿 6장"),S(-1169,"jezreel","이스르엘 골짜기에서 300용사로 미디안을 물리침","삿 7장"),S(-1129,"ophrah","오브라에서 죽음","삿 8:32")]},
+ {id:"samson",ko:"삼손",era:"judges",from:-1100,to:-1060,act:true,sum:"블레셋과 싸운 나실인 사사",stays:[
+  S(-1100,"zorah","소라에서 태어남","삿 13장"),S(-1080,"timnah","딤나의 블레셋 여인과 혼인","삿 14장"),S(-1070,"gaza","가사에서 성문을 메고 감","삿 16:1–3"),S(-1060,"gaza","가사의 다곤 신전에서 최후를 맞음","삿 16:23–30")]},
+ {id:"ruth",ko:"룻",era:"judges",from:-1110,to:-1050,act:true,sum:"모압 여인으로 나오미를 따라 베들레헴에 온 다윗의 증조할머니",stays:[
+  S(-1110,"moab","모압에서 나오미의 며느리가 됨","룻 1장"),S(-1100,"bethlehem","나오미와 함께 베들레헴으로 와 보아스를 만남","룻 1–4장")]},
+ {id:"samuel",ko:"사무엘",era:"judges",from:-1105,to:-1015,sum:"마지막 사사이자 선지자, 사울과 다윗에게 기름 부은 사람",stays:[
+  S(-1105,"ramah","라마(라마다임)에서 태어남","삼상 1:19–20"),S(-1102,"shiloh","실로에서 엘리 곁에서 자라며 부름을 받음","삼상 1–3장"),S(-1075,"mizpah","미스바에서 백성을 모아 블레셋을 물리침","삼상 7장"),
+  S(-1050,"ramah","라마에 살며 사울에게 기름을 붓고 왕으로 세움","삼상 8–10장"),S(-1025,"bethlehem","이새의 집에서 다윗에게 기름을 부음","삼상 16장"),S(-1015,"ramah","라마에서 죽음","삼상 25:1")]},
+ {id:"saul",ko:"사울",era:"united",from:-1080,to:-1010,sum:"이스라엘의 첫 번째 왕",stays:[
+  S(-1080,"gibeah","베냐민 지파 기브아에서 태어남","삼상 9:1–2"),S(-1050,"mizpah","미스바에서 왕으로 뽑힘","삼상 10:17–24"),S(-1049,"gibeah","기브아를 중심으로 다스림","삼상 11–15장"),
+  S(-1025,"elah","엘라 골짜기에서 블레셋과 대치(골리앗)","삼상 17장"),S(-1011,"gilboa","길보아 산에서 블레셋과 싸우다 죽음","삼상 31장")]},
+ {id:"david",ko:"다윗",era:"united",from:-1040,to:-970,sum:"목동에서 이스라엘의 왕이 된 사람, 예루살렘을 수도로 삼음",stays:[
+  S(-1040,"bethlehem","베들레헴에서 태어나 목동으로 자람","삼상 16:11"),S(-1025,"elah","엘라 골짜기에서 골리앗을 쓰러뜨림","삼상 17장"),S(-1024,"gibeah","사울의 궁에서 지냄","삼상 18장"),
+  S(-1015,"engedi","사울을 피해 엔게디 광야로 도망","삼상 24장"),S(-1012,"ziklag","블레셋 땅 시글락에 거함","삼상 27장"),S(-1010,"hebron","헤브론에서 유다의 왕이 됨(7년 반)","삼하 2:1–4; 5:5"),
+  S(-1003,"jerusalem","예루살렘을 수도로 삼음","삼하 5:6–9"),S(-970,"jerusalem","예루살렘(다윗 성)에서 죽음","왕상 2:10")]},
+ {id:"solomon",ko:"솔로몬",era:"united",from:-990,to:-931,sum:"지혜의 왕, 예루살렘 성전을 지은 다윗의 아들",stays:[
+  S(-990,"jerusalem","예루살렘에서 태어남","삼하 12:24"),S(-970,"gibeon","즉위 후 기브온에서 일천 번제를 드리고 지혜를 구함","왕상 3:4–9"),S(-969,"jerusalem","예루살렘에서 다스림. 성전은 BC 966년경 착공",""),
+  S(-931,"jerusalem","재위 40년 후 죽음","왕상 11:42–43")]},
+ {id:"elijah",ko:"엘리야",era:"divided",from:-875,to:-848,act:true,sum:"아합 왕 때 바알 숭배에 맞선 북이스라엘의 선지자",stays:[
+  S(-875,"tishbe","길르앗 디셉에서 나타나 가뭄을 선포","왕상 17:1"),S(-874,"cherith","그릿 시냇가에서 까마귀가 가져다준 음식을 먹음","왕상 17:2–7"),S(-872,"zarephath","사르밧 과부의 집에 머묾","왕상 17:8–24"),
+  S(-865,"carmel","갈멜산에서 바알 선지자들과 대결","왕상 18장"),S(-863,"sinai","호렙산(시내산)에서 세미한 소리를 들음","왕상 19장"),S(-862,"abelmeholah","아벨므홀라에서 엘리사를 부름","왕상 19:19"),S(-848,"jordan","요단 동편에서 회오리바람을 타고 승천","왕하 2장")]},
+ {id:"elisha",ko:"엘리사",era:"divided",from:-862,to:-795,act:true,sum:"엘리야의 뒤를 이은 선지자, 갑절의 영감을 받은 사람",stays:[
+  S(-862,"abelmeholah","밭을 갈다 엘리야에게 부름 받음","왕상 19:19–21"),S(-850,"jericho","여리고에서 물을 고침","왕하 2:19–22"),S(-848,"shunem","수넴 여인의 집에 머묾","왕하 4장"),
+  S(-842,"damascus","다메섹을 방문해 하사엘의 즉위를 예언","왕하 8:7–15"),S(-835,"samaria","사마리아에서 아람 침공 때 예언 사역","왕하 6–7장"),S(-795,"samaria","죽음(요아스 왕 때)","왕하 13:14–20")]},
+ {id:"jonah",ko:"요나",era:"divided",from:-785,to:-760,act:true,sum:"니느웨로 가라는 명령을 피해 도망쳤다가 돌아온 선지자",stays:[
+  S(-785,"gathhepher","가드헤벨 출신, 여로보암 2세 때 활동","왕하 14:25"),S(-775,"joppa","욥바에서 다시스행 배를 탐","욘 1:3"),S(-772,"nineveh","니느웨에서 회개를 외침","욘 3장")]},
+ {id:"amos",ko:"아모스",era:"divided",from:-765,to:-750,act:true,sum:"드고아의 목자 출신으로 북이스라엘에 정의를 외친 선지자",stays:[
+  S(-765,"tekoa","드고아에서 양을 치던 중 부름 받음","암 1:1; 7:14–15"),S(-760,"bethel","벧엘에서 심판을 선포","암 7:10–13")]},
+ {id:"isaiah",ko:"이사야",era:"divided",from:-740,to:-690,act:true,sum:"남유다 예루살렘에서 활동한 대선지자",stays:[
+  S(-740,"jerusalem","웃시야 왕이 죽던 해 성전에서 소명을 받음","사 6장"),S(-701,"jerusalem","앗수르 산헤립의 침공 때 히스기야 왕을 도움","사 36–37장")]},
+ {id:"jeremiah",ko:"예레미야",era:"divided",from:-627,to:-580,act:true,sum:"유다의 멸망을 경고하고 눈물로 예언한 선지자",stays:[
+  S(-627,"anathoth","제사장 마을 아나돗에서 부름 받음(요시야 13년)","렘 1:1–2"),S(-620,"jerusalem","예루살렘에서 성전 설교와 예언","렘 7장; 26장"),S(-586,"mizpah","예루살렘 함락 후 미스바의 그다랴 곁에 머묾","렘 40장"),
+  S(-582,"tahpanhes","백성에게 끌려 애굽 답바네스로 감","렘 43장")]},
+ {id:"ezekiel",ko:"에스겔",era:"exile",from:-593,to:-571,act:true,sum:"바벨론 포로 땅에서 예언한 제사장 겸 선지자",stays:[
+  S(-597,"chebar","1차 포로로 끌려가 그발 강가에 거함","겔 1:1–3"),S(-593,"chebar","30세에 하늘이 열리는 환상을 보고 부름 받음","겔 1–3장"),S(-571,"chebar","마지막 환상(새 성전)","겔 40:1")]},
+ {id:"daniel",ko:"다니엘",era:"exile",from:-605,to:-536,act:true,sum:"바벨론과 페르시아 궁정에서 믿음을 지킨 선지자",stays:[
+  S(-605,"babylon","예루살렘에서 바벨론으로 끌려가 궁에서 교육받음","단 1장"),S(-603,"babylon","느부갓네살의 꿈을 해석","단 2장"),S(-550,"susa","수산 성에서 환상을 봄","단 8:1–2"),
+  S(-539,"babylon","바벨론이 무너지고 고레스(메대-바사) 시대로","단 5–6장"),S(-536,"babylon","티그리스 강가에서 마지막 환상을 봄","단 10:1–4")]},
+ {id:"zerubbabel",ko:"스룹바벨",era:"return",from:-538,to:-515,act:true,sum:"1차 귀환대를 이끌어 성전을 다시 세운 총독",stays:[
+  S(-538,"babylon","고레스의 칙령으로 귀환 준비","스 1–2장"),S(-537,"jerusalem","예루살렘에 돌아와 제단을 쌓음","스 3:1–6"),S(-536,"jerusalem","성전 기초를 놓음","스 3:8–13"),S(-520,"jerusalem","학개·스가랴의 격려로 공사를 다시 시작","스 5:1–2"),
+  S(-516,"jerusalem","성전을 완공","스 6:15")]},
+ {id:"esther",ko:"에스더",era:"return",from:-479,to:-460,act:true,sum:"페르시아 왕비가 되어 민족을 구한 유대 여인",stays:[
+  S(-479,"susa","수산 궁에서 왕후로 세워짐","에 2:16–17"),S(-474,"susa","하만의 음모에 맞서 민족을 위해 금식하고 왕께 나아감","에 4–7장")]},
+ {id:"ezra",ko:"에스라",era:"return",from:-458,to:-430,act:true,sum:"율법을 가르친 학자 겸 제사장, 2차 귀환의 지도자",stays:[
+  S(-458,"babylon","아닥사스다 왕의 허락을 받아 귀환대를 이끎","스 7장"),S(-457,"jerusalem","예루살렘에 도착해 율법을 가르침","스 7:8–10"),S(-445,"jerusalem","수문 앞 광장에서 율법을 낭독","느 8장")]},
+ {id:"nehemiah",ko:"느헤미야",era:"return",from:-446,to:-425,act:true,sum:"52일 만에 예루살렘 성벽을 다시 쌓은 총독",stays:[
+  S(-446,"susa","수산 궁의 술 맡은 관원으로 예루살렘 소식을 들음","느 1–2장"),S(-445,"jerusalem","예루살렘에 와서 성벽을 쌓음(52일)","느 2–6장"),S(-433,"susa","12년 뒤 왕께 돌아감","느 13:6"),
+  S(-432,"jerusalem","다시 총독으로 와서 개혁함","느 13:6–31")]},
+ {id:"john-baptist",ko:"세례 요한",era:"jesus",from:-6,to:29,sum:"주의 길을 예비한 광야의 외치는 소리",stays:[
+  S(-6,"einkarem","유대 산골(전통적으로 엔게렘)에서 태어남","눅 1:39–40, 57–60"),S(26,"wilderness","광야에서 회개를 외침","눅 3:2–3"),S(27,"jordan","요단강에서 세례를 베풀고 예수께 세례를 줌","마 3:13–17"),
+  S(28,"machaerus","헤롯 안디바에게 잡혀 옥에 갇힘(전승: 마케루스)","막 6:17"),S(29,"machaerus","순교","막 6:27")]},
+ {id:"jesus",ko:"예수",era:"jesus",from:-5,to:30,sum:"다윗의 자손으로 오신 메시아, 하나님의 아들",stays:[
+  S(-5,"bethlehem","베들레헴에서 태어남(BC 6~4년 사이)","마 2:1; 눅 2:4–7"),S(-4,"egypt","헤롯을 피해 애굽으로 피신","마 2:13–15"),S(-2,"nazareth","나사렛으로 돌아와 자람","마 2:19–23; 눅 2:39–52"),
+  S(26,"jordan","요단강에서 세례를 받음(AD 26~27년경)","막 1:9–11"),S(27,"wilderness","광야에서 40일 시험","마 4:1–11"),S(28,"cana","가나에서 첫 표적","요 2:1–11"),S(29,"capernaum","가버나움을 중심으로 갈릴리 사역","마 4:13"),
+  S(30,"jerusalem","예루살렘에서 십자가와 부활(AD 30 또는 33년 설)","마 21–28장")]},
+ {id:"peter",ko:"베드로",era:"church",from:-1,to:67,sum:"갈릴리 어부에서 초대교회의 대표 사도가 된 시몬",stays:[
+  S(-1,"bethsaida","벳새다에서 태어남","요 1:44"),S(20,"capernaum","가버나움에서 어부로 살며 결혼","마 8:14; 막 1:29"),S(27,"capernaum","예수의 부르심을 받아 제자가 됨","마 4:18–20"),S(30,"jerusalem","오순절에 설교, 예루살렘 교회의 지도자","행 2장"),
+  S(37,"joppa","욥바에서 환상을 보고 고넬료에게","행 10장"),S(44,"jerusalem","헤롯 아그립바에게 잡혔다가 풀려남","행 12장"),S(50,"antioch","안디옥을 방문(바울과 충돌)","갈 2:11"),S(60,"rome","로마에서 사역(전승)","벧전 5:13"),S(67,"rome","로마에서 순교(전승, AD 64~68년경)","")]},
+ {id:"paul",ko:"바울",era:"church",from:5,to:64,sum:"다메섹에서 부활하신 주님을 만나 이방인의 사도가 된 사람",stays:[
+  S(5,"tarsus","길리기아 다소에서 태어남","행 22:3"),S(20,"jerusalem","예루살렘에서 가말리엘 문하에서 공부","행 22:3"),S(34,"damascus","다메섹 도상에서 예수를 만나 회심","행 9장"),S(37,"jerusalem","예루살렘에서 베드로를 만남","갈 1:18"),
+  S(38,"tarsus","고향 다소와 길리기아에서 지냄","갈 1:21"),S(45,"antioch","바나바와 안디옥 교회에서 가르침","행 11:25–26"),S(46,"cyprus","1차 전도여행 시작(구브로)","행 13장"),S(49,"jerusalem","예루살렘 공회에 참석","행 15장"),
+  S(50,"philippi","2차 전도여행: 유럽 첫 교회 빌립보","행 16장"),S(51,"athens","아덴에서 아레오바고 설교","행 17장"),S(52,"corinth","고린도에서 1년 반 머묾","행 18:11"),S(53,"ephesus","3차 전도여행: 에베소에서 약 3년","행 19장"),
+  S(56,"corinth","고린도에서 석 달 머물며 로마서를 씀(AD 57년경)","행 20:2–3"),S(57,"jerusalem","예루살렘에서 체포됨","행 21장"),S(58,"caesarea","가이사랴에서 2년간 구금","행 24:27"),S(60,"malta","로마로 압송되던 중 멜리데 섬에 표착","행 28:1"),
+  S(61,"rome","로마에서 가택연금 2년","행 28:30"),S(64,"rome","로마에서 순교(전승, AD 64~67년경)","")]},
+ {id:"john-apostle",ko:"사도 요한",era:"church",from:6,to:100,sum:"'예수께서 사랑하시는 제자', 요한복음·서신·계시록의 저자로 전해지는 사도",stays:[
+  S(6,"bethsaida","갈릴리 어부 세베대의 아들로 자람(벳새다/가버나움)","막 1:19–20"),S(27,"capernaum","예수의 부르심을 받아 제자가 됨","마 4:21–22"),S(30,"jerusalem","예루살렘 교회의 기둥 사도","행 3장; 갈 2:9"),
+  S(70,"ephesus","에베소에서 사역(전승)",""),S(95,"patmos","밧모 섬에서 계시를 받음","계 1:9"),S(97,"ephesus","에베소로 돌아옴(전승)",""),S(100,"ephesus","에베소에서 죽음(전승)","")]}
+];
+if(!$("lfMap")) return;
+const ERC={patriarchs:"#8a6a2f",exodus:"#a8552b",judges:"#7a4e8c",united:"#b0892a",divided:"#2f6f6a",exile:"#4b5b78",return:"#3a7a4a",jesus:"#b5532f",church:"#2b5d9c"};
+const BANDS=[["patriarchs","족장",-2200,-1800],["exodus","출애굽",-1800,-1400],["judges","사사",-1400,-1050],["united","통일왕국",-1050,-930],["divided","분열왕국",-930,-586],
+ ["exile","포로",-586,-539],["return","귀환",-539,-400],["gap","중간기",-400,-6],["jesus","예수",-6,30],["church","교회",30,120]];
+const ERA_NOTE={patriarchs:"창세기의 나이 기록과 초기 출애굽설(BC 1446)을 맞춰 환산한 전통 연대예요. 학설에 따라 수백 년까지 차이가 나요.",
+ exodus:"초기 출애굽설(BC 1446) 기준이에요. 후기설(BC 1260년경)을 따르면 약 180년 늦어져요.",judges:"사사기의 연수가 겹칠 수 있어 대략값이에요.",
+ united:"사울·다윗·솔로몬의 재위 40년씩을 기준으로 한 통설 연대예요.",divided:"앗수르·바벨론 기록과 대조한 통설이며 학자마다 수 년 차이가 나요.",
+ exile:"바벨론·페르시아 기록과 맞춰 비교적 정확한 편이에요.",return:"페르시아 왕의 재위 연도와 맞춰 비교적 정확한 편이에요.",
+ jesus:"헤롯 대왕의 죽음(BC 4년) 이전 탄생, 공생애 AD 27~30년경이에요(십자가 AD 30 또는 33년 설).",church:"사도행전·바울서신과 전승을 바탕으로 한 대략값이에요."};
+const byId=Object.fromEntries(LIFE.map(p=>[p.id,p]));
+const fmt=y=>y<0?"BC "+(-y):"AD "+y;
+const range=p=>(p.from<0&&p.to<0?"BC "+(-p.from)+" ~ "+(-p.to):fmt(p.from)+" ~ "+(p.to<0?fmt(p.to):"AD "+p.to))+(p.act?" · 활동 시기":" · 생몰(대략)");
+const alive=y=>LIFE.filter(p=>y>=p.from&&y<=p.to);
+const stayAt=(p,y)=>{let k=0;p.stays.forEach((s,i)=>{if(s.y<=y)k=i;});return k;};
+const bandAt=y=>BANDS.find(b=>y>=b[2]&&y<b[3])||BANDS[BANDS.length-1];
+const colorOf=p=>ERC[p.era]||"#555";
+const nameOf=id=>byId[id].ko;
+
+/* 연대표 */
+const SEG=[[-2200,-400,1.05],[-400,-6,.32],[-6,120,1.6]],SEGY=[];let acc=0;
+SEG.forEach(s=>{SEGY.push(acc);acc+=(s[1]-s[0])*s[2];});
+const TOP=22,TOTAL=acc,RULER=60;
+const y2px=y=>{y=Math.max(-2200,Math.min(120,y));for(let i=0;i<SEG.length;i++){const s=SEG[i];if(y<=s[1]||i===SEG.length-1)return TOP+SEGY[i]+(y-s[0])*s[2];}};
+const px2y=px=>{px-=TOP;for(let i=SEG.length-1;i>=0;i--){if(px>=SEGY[i]||i===0)return SEG[i][0]+(px-SEGY[i])/SEG[i][2];}};
+let Y=-1000,sel=null,map=null,layer=null,timer=null;
+const scroll=$("lfScroll"),inner=$("lfInner");
+
+function layoutTimeline(){
+  const W=Math.max(260,scroll.clientWidth);
+  const items=LIFE.slice().sort((a,b)=>a.from-b.from||b.to-a.to).map(p=>{const t=y2px(p.from);return {p,t,h:Math.max(y2px(p.to)-t,32)};});
+  const ends=[];items.forEach(it=>{let l=0;while(l<ends.length&&ends[l]>it.t-3)l++;ends[l]=it.t+it.h;it.lane=l;});
+  const n=Math.max(1,ends.length),avail=W-RULER-6,LW=Math.max(44,Math.min(66,Math.floor(avail/n))),H=TOP+TOTAL+36;
+  let h=`<div style="height:${H}px;width:${Math.max(W,RULER+n*LW+6)}px;position:relative">`;
+  BANDS.forEach(b=>{const t=y2px(b[2]),e=y2px(b[3]);const c=ERC[b[0]]||"#9a9384";h+=`<div class="lf-band" style="top:${t}px;height:${e-t}px;background:${c}" title="${b[1]}">${e-t>34?b[1]:""}</div>`;});
+  const ticks=[];for(let y=-2100;y<=-500;y+=100)ticks.push(y);ticks.push(-400,-300,-200,-100,-1,100);
+  ticks.forEach(y=>{h+=`<div class="lf-tick" style="top:${y2px(y)}px"><span>${y===-1?"AD 1":fmt(y)}</span></div>`;});
+  items.forEach(it=>{const p=it.p;h+=`<button class="lf-bar${p.act?" act":""}" data-lb="${p.id}" style="top:${it.t}px;height:${it.h}px;left:${RULER+it.lane*LW}px;width:${LW-3}px;background-color:${colorOf(p)};--c:${colorOf(p)}" title="${p.ko} · ${range(p)}">${p.ko}</button>`;});
+  h+=`<div class="lf-cur" id="lfCur"><span id="lfCurT"></span></div></div>`;
+  inner.innerHTML=h;
+  markBars();placeCursor();
+}
+function markBars(){inner.querySelectorAll(".lf-bar").forEach(b=>{const p=byId[b.dataset.lb];b.classList.toggle("live",Y>=p.from&&Y<=p.to);b.classList.toggle("sel",p.id===sel);});}
+function placeCursor(center){
+  const c=$("lfCur");if(!c)return;c.style.top=y2px(Y)+"px";$("lfCurT").textContent=fmt(Y);
+  if(center)scroll.scrollTop=Math.max(0,y2px(Y)-scroll.clientHeight/2);
+}
+inner.addEventListener("click",e=>{
+  const rect=inner.getBoundingClientRect();let y=Math.round(px2y(e.clientY-rect.top));
+  const b=e.target.closest("[data-lb]");
+  if(b){const p=byId[b.dataset.lb];y=Math.max(p.from,Math.min(p.to,y));select(p.id,{noCenter:true,y:y});}
+  else setYear(y,{noCenter:true});
+});
+
+function setYear(y,o){
+  o=o||{};Y=Math.max(-2200,Math.min(110,Math.round(y)));
+  $("lfRange").value=Y;$("lfYear").textContent=fmt(Y);const b=bandAt(Y);$("lfEra").textContent=b[1]+" 시대 · 해당 시기 "+alive(Y).length+"명 활동";
+  placeCursor(!o.noCenter);markBars();renderMap();renderCard();
+}
+
+/* 지도 */
+function initMap(){
+  if(map)return;
+  if(!window.L){$("lfMap").innerHTML='<div style="padding:40px 20px;text-align:center;color:#776b57">지도 라이브러리를 불러오지 못했어요. 네트워크를 확인한 뒤 새로고침해 주세요.</div>';return;}
+  map=L.map("lfMap",{zoomControl:true,minZoom:3,maxZoom:12,worldCopyJump:false,attributionControl:true});
+  if(window.BibleMapTiles){BibleMapTiles.add(map,{dark:false});BibleMapTiles.declutter(map,[".lf-chip.sel",".lf-chip",".lf-num",".lf-pl"]);}
+  else L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Physical_Map/MapServer/tile/{z}/{y}/{x}",{maxZoom:8}).addTo(map);
+  layer=L.layerGroup().addTo(map);
+  map.fitBounds([[28.5,31],[38,48]]);
+  $("lfMap").addEventListener("click",e=>{
+    const c=e.target.closest("[data-lid]");if(c){select(c.dataset.lid,{});return;}
+    const n=e.target.closest("[data-ly]");if(n)setYear(+n.dataset.ly,{});
+  });
+  renderMap();fitSel();
+}
+function ll(k){return [PL[k][1],PL[k][2]];}
+function renderMap(){
+  if(!map)return;layer.clearLayers();
+  const groups={};alive(Y).forEach(p=>{const k=p.stays[stayAt(p,Y)].p;(groups[k]=groups[k]||[]).push(p);});
+  const sp=sel?byId[sel]:null;
+  if(sp){
+    const col=colorOf(sp),pts=[],seq=[];
+    sp.stays.forEach((s,i)=>{if(!seq.length||seq[seq.length-1].p!==s.p)seq.push({p:s.p,i:i,y:s.y});});
+    seq.forEach(q=>pts.push(ll(q.p)));
+    if(pts.length>1)L.polyline(pts,{color:col,weight:3,opacity:.85,dashArray:"2 8",lineCap:"round"}).addTo(layer);
+    seq.forEach((q,n)=>L.marker(ll(q.p),{icon:L.divIcon({className:"lf-ico",html:`<div class="lf-num" data-ly="${q.y}" title="${fmt(q.y)} · ${PL[q.p][0]}">${n+1}</div>`,iconSize:[0,0]}),zIndexOffset:-100}).addTo(layer));
+  }
+  Object.keys(groups).forEach(k=>{
+    const chips=groups[k].map(p=>`<button class="lf-chip${p.id===sel?" sel":""}" data-lid="${p.id}" style="--c:${colorOf(p)}">${p.ko}</button>`).join("");
+    const c=colorOf(groups[k][0]);
+    L.marker(ll(k),{icon:L.divIcon({className:"lf-ico",html:`<div class="lf-pin" style="--c:${c}"><i></i><span class="lf-pl">${PL[k][0]}</span><div class="lf-chips">${chips}</div></div>`,iconSize:[0,0]}),zIndexOffset:groups[k].some(p=>p.id===sel)?500:0,keyboard:false}).addTo(layer);
+  });
+}
+function fitSel(){
+  if(!map)return;const h=map.getSize().y,opt={paddingTopLeft:[50,40],paddingBottomRight:[50,matchMedia("(min-width:861px)").matches?Math.min(240,Math.round(h*.42)):40],maxZoom:8};
+  let pts=[];
+  if(sel)byId[sel].stays.forEach(s=>pts.push(ll(s.p)));
+  else alive(Y).forEach(p=>pts.push(ll(p.stays[stayAt(p,Y)].p)));
+  if(!pts.length)return map.fitBounds([[28.5,31],[38,48]],opt);
+  map.fitBounds(L.latLngBounds(pts),opt);
+}
+
+/* 카드 */
+function renderCard(){
+  const al=alive(Y);
+  let h=`<div class="lf-ch"><b>${fmt(Y)}</b><span>${bandAt(Y)[1]} 시대 · 이 해에 살았거나 활동한 인물 ${al.length}명</span></div>`;
+  h+=al.length?`<div class="lf-alive">${al.map(p=>`<button data-lid="${p.id}" class="${p.id===sel?"sel":""}" style="--c:${colorOf(p)}">${p.ko}</button>`).join("")}</div>`
+     :`<p class="lf-hint">이 시기에는 이 지도에 수록한 인물이 없어요. (중간기 등) 연대표에서 다른 해를 골라 보세요.</p>`;
+  if(sel){
+    const p=byId[sel],k=stayAt(p,Y),inLife=Y>=p.from&&Y<=p.to,cur=p.stays[k],dict=PL[cur.p][3];
+    h+=`<div class="lf-sel"><div class="lf-st"><h3>${p.ko}</h3><span class="tag era">${esc(EID[p.era].name)}</span><span class="d">${range(p)}</span></div><p class="lf-sum">${esc(p.sum)}</p>
+     <ol class="lf-stays">${p.stays.map((s,i)=>`<li data-ly="${s.y}" class="${inLife&&i===k?"cur":""}"><span class="y">${fmt(s.y)}</span><span><b>${PL[s.p][0]}</b> — ${esc(s.n)}${s.r?` <small>(${esc(s.r)})</small>`:""}</span></li>`).join("")}</ol>
+     <p class="lf-hint">${esc(ERA_NOTE[p.era]||"")}</p>
+     <div class="lf-act">${P.has(p.id)?`<button data-sheet="${p.id}">인물 상세 보기</button>`:""}${dict?`<a href="${placeLink(dict)}">📍 ${PL[cur.p][0]} 지명 사전</a>`:""}<button data-clear="1">선택 해제</button></div></div>`;
+  }else h+=`<p class="lf-hint">지도의 이름표나 위 이름을 누르면 그 인물의 일생 동선이 번호로 이어져요.</p>`;
+  $("lfCard").innerHTML=h;
+}
+$("lfCard").addEventListener("click",e=>{
+  const a=e.target.closest("[data-lid]");if(a)return select(a.dataset.lid,{});
+  const l=e.target.closest("[data-ly]");if(l)return setYear(+l.dataset.ly,{});
+  const s=e.target.closest("[data-sheet]");if(s)return openSheet(s.dataset.sheet);
+  if(e.target.closest("[data-clear]")){sel=null;markBars();renderMap();renderCard();}
+});
+function select(id,o){
+  o=o||{};const p=byId[id];if(!p)return;sel=id;
+  let y=o.y!=null?o.y:Y;if(y<p.from||y>p.to)y=p.from;
+  Y=-9999;setYear(y,{noCenter:o.noCenter});
+  if(map)fitSel();
+}
+
+/* 컨트롤 */
+$("lfRange").addEventListener("input",e=>setYear(+e.target.value,{}));
+$("lfPrev").onclick=()=>setYear(Y-50,{});$("lfNext").onclick=()=>setYear(Y+50,{});
+$("lfFit").onclick=()=>fitSel();
+$("lfPlay").onclick=()=>{
+  if(timer){clearInterval(timer);timer=null;$("lfPlay").textContent="▶ 흐르기";return;}
+  if(Y>=105)setYear(-2200,{});
+  $("lfPlay").textContent="❚❚ 멈춤";
+  timer=setInterval(()=>{if(Y>=110){clearInterval(timer);timer=null;$("lfPlay").textContent="▶ 흐르기";return;}setYear(Y+(Y<-400?5:Y<0?8:2),{});},90);
+};
+let rz=0;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{layoutTimeline();if(map)map.invalidateSize();},150);});
+
+/* 해시: #life 또는 #life=인물id */
+function lifeHash(first){
+  const m=/^#life(?:=([a-z0-9-]+))?$/.exec(location.hash);if(!m)return false;
+  if(!$("sheet").hidden)closeSheet();
+  $("life").scrollIntoView({behavior:first?"auto":"smooth",block:"start"});
+  if(m[1]&&byId[m[1]]){initMap();select(m[1],{});}
+  return true;
+}
+layoutTimeline();setYear(-1000,{});
+/* 지도는 구역이 가까워지면 만든다(숨은 상태에서 크기 오류 방지) */
+if("IntersectionObserver" in window){const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){initMap();io.disconnect();map&&map.invalidateSize();}},{rootMargin:"300px"});io.observe($("life"));}
+else initMap();
+addEventListener("hashchange",()=>lifeHash(false));
+lifeHash(true);
+window.LIFE_IDS=new Set(Object.keys(byId));
+if(!$("sheet").hidden&&location.hash.startsWith("#p="))fromHash();
+})();
 </script>
 </body>
 </html>
