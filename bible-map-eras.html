@@ -556,7 +556,7 @@ function pinIcon(kind){
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 function videosFor(eraId,place){
-  return (window.BIBLE_VIDEOS||[]).filter(v=>v.era===eraId&&v.place===place&&/^https:\/\//.test(v.url)).map(v=>`<a class="vid" href="${esc(v.url)}" target="_blank" rel="noopener">▶ ${esc(v.title)}<small>${esc([v.type,v.source,v.ref,v.at?v.at+" 지점":""].filter(Boolean).join(" · "))} · 새 창</small></a>`).join("");
+  return (window.BIBLE_VIDEOS||[]).filter(v=>v.era===eraId&&v.place===place&&/^https:\/\//.test(v.url)).map(v=>`<a class="vid" href="${esc(window.videoHref(v))}" target="_blank" rel="noopener">▶ ${esc(v.title)}<small>${esc([v.type,v.source,v.ref,v.at?v.at+" 지점":""].filter(Boolean).join(" · "))} · 새 창</small></a>`).join("");
 }
 function drawEra(i,animate){
   const e=ERAS[i]; cur=i; hidden.clear();
