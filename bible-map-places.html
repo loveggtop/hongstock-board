@@ -116,6 +116,8 @@ mark{background:rgba(201,162,75,.35);color:inherit;border-radius:3px;padding:0 1
 .kw button i{color:var(--green);font-style:normal}
 .kw span.tag{display:inline-flex;align-items:center;border:1px dashed var(--line);border-radius:999px;padding:8px 13px;font-size:.86rem;color:var(--sub)}
 .eras{display:flex;flex-wrap:wrap;gap:6px}
+.vidc{display:block;margin:0 0 8px;padding:9px 12px;border-radius:10px;background:#fdf1e3;border:1px solid #efd3ad;font-size:.84rem;font-weight:800;color:#8a4b0f;text-decoration:none}
+.vidc small{display:block;font-weight:600;color:#7a6a58;margin-top:2px}
 .eras a{font-size:.8rem;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 10px}
 .eras a:hover{border-color:var(--accent)}
 .note{font-size:.76rem;color:var(--sub);margin-top:22px;line-height:1.6}
@@ -252,6 +254,7 @@ mark{background:rgba(201,162,75,.35);color:inherit;border-radius:3px;padding:0 1
         <div class="dt-body" id="dBody"></div>
         <div class="sec"><h3>성경 구절</h3><ul class="verses" id="dVerses"></ul></div>
         <div class="sec"><h3>연관 키워드</h3><div class="kw" id="dKw"></div></div>
+        <div class="sec" id="dVidSec" style="display:none"><h3>영상으로 보기</h3><div id="dVids"></div></div>
         <div class="sec" id="dRouteSec"><h3>동선 지도에서 보기</h3><div class="eras" id="dRoutes"></div></div>
         <div class="sec" id="dErasSec"><h3>시대별 지도에서 보기</h3><div class="eras" id="dEras"></div></div>
         <p class="note">위치는 학습용으로 표시한 대략적 지점입니다. ‘위치 추정’ 표시가 있는 곳은 학자마다 의견이 갈립니다.</p>
@@ -299,6 +302,7 @@ mark{background:rgba(201,162,75,.35);color:inherit;border-radius:3px;padding:0 1
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script src="bible-map-place-guides.js"></script>
+<script src="bible-map-videos.js"></script>
 <script src="bible-map-tiles.js"></script>
 <script>
 /* ══════════════════════════════════════════════
@@ -748,6 +752,8 @@ function renderDetail(id,keepScroll){
   const links=p.era.map(e=>ERA_LINKABLE.has(e)?`<a href="bible-map-eras.html#${e}">${esc(ERA_NAMES[e])} 시대 ›</a>`:`<a href="bible-map-eras.html" title="시대별 세력도에서 보기">${esc(ERA_NAMES[e])} 시대 ›</a>`);
   const rl=ROUTE_LINKS[p.id]||[];
   $("#dRoutes").innerHTML=rl.map(([t,h])=>`<a href="${h}">${esc(t)} ›</a>`).join(""); $("#dRouteSec").style.display=rl.length?"":"none";
+  const vids=(window.BIBLE_VIDEOS||[]).filter(v=>v.dict===p.id&&/^https:\/\//.test(v.url));
+  $("#dVids").innerHTML=vids.map(v=>`<a class="vidc" href="${esc(window.videoHref(v))}" target="_blank" rel="noopener">▶ ${esc(v.title)}<small>${esc([v.type,v.source,v.ref,v.at?v.at+" 지점":""].filter(Boolean).join(" · "))} · 새 창</small></a>`).join(""); $("#dVidSec").style.display=vids.length?"":"none";
   $("#dEras").innerHTML=links.join(""); $("#dErasSec").style.display=links.length?"":"none";
   if(!keepScroll)$("#detailScroll").scrollTop=0;
   $("#dBack span").textContent=lastFrom==="map"?"지도":"목록";
