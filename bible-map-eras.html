@@ -67,6 +67,8 @@ body{font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif
 .ec-links a{display:inline-flex;align-items:center;gap:4px;font-size:.8rem;font-weight:800;padding:5px 11px;border-radius:999px;background:var(--accent);color:#fff;text-decoration:none}
 .pp .dl{display:inline-block;margin-top:8px;font-size:.8rem;font-weight:800;color:#2b5d9c;text-decoration:none}
 .pp .dl:hover{text-decoration:underline}
+.pp .vid{display:block;margin-top:8px;padding:7px 9px;border-radius:8px;background:#fdf1e3;border:1px solid #efd3ad;font-size:.78rem;font-weight:800;color:#8a4b0f;text-decoration:none}
+.pp .vid small{display:block;font-weight:600;color:#7a6a58;margin-top:1px}
 .ec-legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .ec-legend span{display:inline-flex;align-items:center;gap:5px;font-size:.74rem;padding:3px 8px;border-radius:999px;background:#fff;border:1px solid var(--line);cursor:pointer}
 .ec-legend i{width:12px;height:9px;border-radius:2px;border:1.5px dashed currentColor;display:inline-block}
@@ -157,6 +159,7 @@ body{font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script src="bible-map-tiles.js"></script>
+<script src="bible-map-videos.js"></script>
 <script>
 /* ──────────────────────────────────────────────
    시대 데이터
@@ -552,6 +555,9 @@ function pinIcon(kind){
 }
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
+function videosFor(eraId,place){
+  return (window.BIBLE_VIDEOS||[]).filter(v=>v.era===eraId&&v.place===place&&/^https:\/\//.test(v.url)).map(v=>`<a class="vid" href="${esc(v.url)}" target="_blank" rel="noopener">▶ ${esc(v.title)}<small>${esc([v.type,v.source,v.ref,v.at?v.at+" 지점":""].filter(Boolean).join(" · "))} · 새 창</small></a>`).join("");
+}
 function drawEra(i,animate){
   const e=ERAS[i]; cur=i; hidden.clear();
   powerLayer.clearLayers(); labelLayer.clearLayers(); placeLayer.clearLayers(); eventLayer.clearLayers();
@@ -571,7 +577,7 @@ function drawEra(i,animate){
     const [n,lat,lng,kind,modern,note,ref]=p;
     const m=L.marker([lat,lng],{icon:pinIcon(kind),title:n,riseOnHover:true,zIndexOffset:kind==="cap"?1000:kind==="minor"?0:500});
     m.bindTooltip(esc(n)+(kind==="q"?" ?":""),{permanent:true,direction:"bottom",offset:[0,kind==="cap"?10:5],className:"pl"+(kind==="cap"?" cap":kind==="minor"?" minor":"")});
-    m.bindPopup(`<div class="pp"><h4>${esc(n)}</h4><div class="m">현 ${esc(modern)}${kind==="q"?" · 위치 추정":""}</div>${esc(note)}${ref?`<div class="v">📖 ${esc(ref)}</div>`:""}${DICT[n]?`<a class="dl" href="bible-map-places.html#place=${DICT[n]}">지명 사전에서 자세히 보기 ›</a><br><a class="dl" href="bible-map-places.html#place=${DICT[n]}&show=all">✨ 해설·사진 ›</a>`:""}</div>`,{maxWidth:240,autoPanPaddingTopLeft:L.point(document.querySelector('.timeline').offsetWidth+8,40),autoPanPaddingBottomRight:L.point(60,20)});
+    m.bindPopup(`<div class="pp"><h4>${esc(n)}</h4><div class="m">현 ${esc(modern)}${kind==="q"?" · 위치 추정":""}</div>${esc(note)}${ref?`<div class="v">📖 ${esc(ref)}</div>`:""}${DICT[n]?`<a class="dl" href="bible-map-places.html#place=${DICT[n]}">지명 사전에서 자세히 보기 ›</a><br><a class="dl" href="bible-map-places.html#place=${DICT[n]}&show=all">✨ 해설·사진 ›</a>`:""}${videosFor(e.id,n)}</div>`,{maxWidth:240,autoPanPaddingTopLeft:L.point(document.querySelector('.timeline').offsetWidth+8,40),autoPanPaddingBottomRight:L.point(60,20)});
     placeLayer.addLayer(m);
   });
 
