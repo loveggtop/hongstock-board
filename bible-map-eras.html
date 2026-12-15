@@ -547,7 +547,7 @@ const powerLayer=L.layerGroup().addTo(map);
 const labelLayer=L.layerGroup().addTo(map);
 const placeLayer=L.layerGroup().addTo(map);
 const eventLayer=L.layerGroup().addTo(map);
-let cur=0, baseZoom=6, powerOn=true, battleOn=true;
+let curMarkers={}, cur=0, baseZoom=6, powerOn=true, battleOn=true;
 const hidden=new Set();
 
 function pinIcon(kind,hv){
@@ -576,6 +576,17 @@ function renderVideoChips(e,markerByName){
   });
   box.hidden=!box.children.length;
 }
+/* 지명 글자(라벨)를 눌러도 팝업이 열리게: 라벨은 클릭을 가로채지 않고(아래 핀이 먼저 눌리도록),
+   지도 빈 곳을 누른 위치가 라벨 글자 영역 안이면 그 지명의 팝업을 연다 */
+map.on("click",ev=>{
+  const x=ev.originalEvent.clientX,y=ev.originalEvent.clientY; let best=null,bd=1e9;
+  Object.keys(curMarkers).forEach(n=>{const m=curMarkers[n],tt=m.getTooltip&&m.getTooltip(),el=tt&&tt.getElement&&tt.getElement();
+    if(!el||getComputedStyle(el).display==="none")return;
+    const r=el.getBoundingClientRect(),pad=4;
+    if(x<r.left-pad||x>r.right+pad||y<r.top-pad||y>r.bottom+pad)return;
+    const d=Math.hypot(x-(r.left+r.right)/2,y-(r.top+r.bottom)/2); if(d<bd){bd=d;best=m;}});
+  if(best)best.openPopup();
+});
 function drawEra(i,animate){
   const e=ERAS[i]; cur=i; hidden.clear();
   powerLayer.clearLayers(); labelLayer.clearLayers(); placeLayer.clearLayers(); eventLayer.clearLayers();
@@ -599,6 +610,7 @@ function drawEra(i,animate){
     m.bindPopup(`<div class="pp"><h4>${esc(n)}</h4><div class="m">현 ${esc(modern)}${kind==="q"?" · 위치 추정":""}</div>${esc(note)}${ref?`<div class="v">📖 ${esc(ref)}</div>`:""}${DICT[n]?`<a class="dl" href="bible-map-places.html#place=${DICT[n]}">지명 사전에서 자세히 보기 ›</a><br><a class="dl" href="bible-map-places.html#place=${DICT[n]}&show=all">✨ 해설·사진 ›</a>`:""}${videosFor(e.id,n)}</div>`,{maxWidth:240,autoPanPaddingTopLeft:L.point(document.querySelector('.timeline').offsetWidth+8,40),autoPanPaddingBottomRight:L.point(60,20)});
     placeLayer.addLayer(m); markerByName[n]=m;
   });
+  curMarkers=markerByName;
   renderVideoChips(e,markerByName);
 
   // 수도 이동: 점선 + 번호 배지 (지명 핀의 왼쪽 위)
@@ -655,7 +667,7 @@ function drawEra(i,animate){
 }
 function fitPadding(){
   const w=map.getSize().x, tl=document.querySelector(".timeline").offsetWidth, card=document.getElementById("eraCard").offsetHeight;
-  return w<700?[[tl*.5,10],[10,card+10]]:[[tl,10],[60,Math.round(card*.6)]];
+  return w<700?[[tl*.85,10],[10,card+14]]:[[tl,10],[60,card+24]];
 }
 function toggleRegion(ri,chip){
   const off=!hidden.has(ri); off?hidden.add(ri):hidden.delete(ri);
