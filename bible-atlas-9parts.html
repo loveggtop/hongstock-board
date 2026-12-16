@@ -451,6 +451,19 @@ async function play(onlyRoute){
   if(tok!==playTok)return;caption("");curPlace=null;gPins.querySelectorAll(".pin").forEach(g=>g.classList.remove("hot"));renderPanel();animateView(partBox(part),900);playing=false;setPlayBtn();}
 function stopPlay(){if(!playing)return;playing=false;playTok++;caption("");setPlayBtn();}
 function setPlayBtn(){const b=document.getElementById("playBtn");b.querySelector("i").textContent=playing?"■":"▶";b.querySelector("span").textContent=playing?"정지":"장면 재생";}
+/* 핀이 가까이 붙어 겹칠 때: 누른 위치에서 가장 가까운 핀(중심 기준, PC 18px·터치 24px 이내)을 연다 */
+(function(){let dx=0,dy=0,drag=false;
+  svg.addEventListener("pointerdown",e=>{dx=e.clientX;dy=e.clientY;drag=false;},true);
+  svg.addEventListener("pointermove",e=>{if(Math.hypot(e.clientX-dx,e.clientY-dy)>6)drag=true;},true);
+  svg.addEventListener("click",e=>{
+    if(e.__bmh||drag)return;
+    const R=(e.pointerType==="touch"||window.innerWidth<800)?24:18;let best=null,bd=1e9;
+    gPins.querySelectorAll(".pin").forEach(g=>{const h=g.querySelector(".hit")||g,r=h.getBoundingClientRect();if(!r.width)return;
+      const d=Math.hypot(r.left+r.width/2-e.clientX,r.top+r.height/2-e.clientY);if(d<=R&&d<bd){bd=d;best=g;}});
+    const nat=e.target.closest&&e.target.closest(".pin");
+    if(!best||best===nat)return;
+    e.stopImmediatePropagation();stopPlay();selectPlace(best.dataset.id,true);
+  },true);})();
 document.getElementById("playBtn").onclick=()=>play();
 
 // zoom / pan

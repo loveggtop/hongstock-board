@@ -5,7 +5,7 @@
    dict: 지명 id — 지명 사전(bible-map-places.html)·아틀라스(bible-atlas-9parts.html) 공통 id (있으면 그 상세에도 영상이 표시됨, 예 "ararat")
    fbId: 페이스북 영상 id (있고 at 도 있으면 https://www.facebook.com/watch/?v=ID&t=초 로 연결해 그 시각부터 재생, 없으면 url 그대로)
    같은 영상이라도 장면마다 항목을 따로 두고 era·place·at만 다르게 적습니다. */
-window.BIBLE_VIDEOS=[
+window.BIBLE_VIDEOS_DATA=[
   {era:"judges",place:"딤나",title:"삼손의 수수께끼 — Honey Roar (노래 전체)",
    ref:"삿 14:14",source:"Psalmifi",type:"성경 음악 릴스",
    fbId:"1919224809528320",url:"https://www.facebook.com/share/r/1dyHYdRF4F/"},
@@ -28,6 +28,10 @@ window.BIBLE_VIDEOS=[
    ref:"눅 2:8-14",source:"Psalmifi",type:"성경 음악 릴스",at:"0:17",
    fbId:"1919224809528320",url:"https://www.facebook.com/share/r/1dyHYdRF4F/"}
 ];
+/* 화면 표시 스위치: 영상 링크 UI(팝업 카드·시대 카드 칩·핀 강조·아틀라스/지명사전 카드)를 숨김.
+   다시 보이게 하려면 SHOW_VIDEOS 를 true 로 바꾸면 됩니다(데이터는 그대로 보존). */
+window.SHOW_VIDEOS=false;
+window.BIBLE_VIDEOS=window.SHOW_VIDEOS?window.BIBLE_VIDEOS_DATA:[];
 window.videoHref=function(v){
   var m=/^(\d+):(\d{1,2})$/.exec(v.at||"");
   if(v.fbId&&m){return "https://www.facebook.com/watch/?v="+encodeURIComponent(v.fbId)+"&t="+(parseInt(m[1],10)*60+parseInt(m[2],10));}
