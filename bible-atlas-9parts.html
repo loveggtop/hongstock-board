@@ -48,6 +48,8 @@ section{padding:56px 20px}
 .route{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .pin{cursor:pointer}
 .pin circle.dot{stroke:#fff}
+.panel .vidc{display:block;margin-top:10px;padding:9px 12px;border-radius:10px;background:#fdf1e3;border:1px solid #efd3ad;font-size:.84rem;font-weight:800;color:#8a4b0f;text-decoration:none}
+.panel .vidc small{display:block;font-weight:600;color:#7a6a58;margin-top:2px}
 .pin text{font-weight:700;paint-order:stroke;stroke:#fbf3df;stroke-linejoin:round;fill:#3a3226;pointer-events:none}
 .pin.hot circle.dot{fill:var(--terra)!important}
 .pulse{fill:none;stroke:var(--terra);opacity:0}
@@ -185,6 +187,7 @@ footer{text-align:center;font-size:.78rem;color:#8a7a62;padding:24px 20px 40px}
 
 <footer>성경 지리 아틀라스 · <a href="bible66-biblical-background.html">성경 66권, 그 시대 속으로</a>의 딥다이브 페이지</footer>
 
+<script src="bible-map-videos.js"></script>
 <script>
 const P = {
   // ── 제1부 ──
@@ -370,7 +373,7 @@ function scaleMarks(){
   const pins=[...gPins.querySelectorAll(".pin")];
   pins.sort((a,b)=>(b.classList.contains("hot")-a.classList.contains("hot"))||(+a.dataset.pri)-(+b.dataset.pri));
   pins.forEach(g=>{const c=g.querySelector(".dot"),t=g.querySelector("text"),pu=g.querySelector(".pulse");
-    c.setAttribute("r",rr);c.setAttribute("stroke-width",rr*.35);if(g.classList.contains("est")){c.setAttribute("stroke-dasharray",px(2.2)+" "+px(1.6));c.setAttribute("fill-opacity",".75");}pu.setAttribute("r",rr);pu.setAttribute("stroke-width",rr*.3);
+    const ht=g.querySelector(".hit");if(ht)ht.setAttribute("r",px(window.innerWidth<600?16:12));c.setAttribute("r",rr);c.setAttribute("stroke-width",rr*.35);if(g.classList.contains("est")){c.setAttribute("stroke-dasharray",px(2.2)+" "+px(1.6));c.setAttribute("fill-opacity",".75");}pu.setAttribute("r",rr);pu.setAttribute("stroke-width",rr*.3);
     t.setAttribute("font-size",fs);t.setAttribute("stroke-width",fs*.3);
     const x=+g.dataset.x,y=+g.dataset.y,w=t.textContent.length*fs*.92,h=fs*1.1;
     const cands=[[x+rr*1.6,"start",x+rr*1.6,y-h/2],[x-rr*1.6,"end",x-rr*1.6-w,y-h/2],[x,"middle",x-w/2,y-rr-h*1.05],[x,"middle",x-w/2,y+rr*1.2]];
@@ -402,6 +405,7 @@ function drawPart(part){
   pts.forEach(o=>{const q=P[o.id],g=el("g",{class:"pin"+(q.est?" est":""),"data-id":o.id,"data-x":o.p[0],"data-y":o.p[1],"data-pri":pri(o.id)},gPins);
     const near=pts.filter(z=>z!==o&&z.p[0]>o.p[0]&&z.p[0]-o.p[0]<14&&Math.abs(z.p[1]-o.p[1])<4).length;
     if(near||o.p[0]>FULL.w-60)g.dataset.left="1";
+    el("circle",{class:"hit",cx:o.p[0],cy:o.p[1],fill:"transparent"},g);
     el("circle",{class:"pulse",cx:o.p[0],cy:o.p[1]},g);
     el("circle",{class:"dot",cx:o.p[0],cy:o.p[1],fill:"#5a4633"},g);
     const t=el("text",{},g);t.textContent=q.n;
@@ -412,7 +416,8 @@ function drawPart(part){
 function renderPanel(){
   const part=cur,q=curPlace?P[curPlace]:null,pn=document.getElementById("panel");
   let h='<div class="pk">제'+part.no+'부 · '+esc(part.books)+'</div>';
-  if(q){h+='<h3>'+esc(q.n)+(q.est?' <span style="font-size:.8rem;color:#8a7a62">(추정)</span>':'')+'</h3><span class="ref">📖 '+esc(q.ref)+'</span><p>'+esc(q.d)+'</p>'+(q.est?'<div class="est-note">※ 위치는 학자마다 견해가 달라 대략적인 추정 위치예요.</div>':'');}
+  if(q){h+='<h3>'+esc(q.n)+(q.est?' <span style="font-size:.8rem;color:#8a7a62">(추정)</span>':'')+'</h3><span class="ref">📖 '+esc(q.ref)+'</span><p>'+esc(q.d)+'</p>'+(q.est?'<div class="est-note">※ 위치는 학자마다 견해가 달라 대략적인 추정 위치예요.</div>':'');
+    (window.BIBLE_VIDEOS||[]).filter(v=>v.dict===curPlace&&/^https:\/\//.test(v.url)).forEach(v=>{h+='<a class="vidc" href="'+esc(window.videoHref(v))+'" target="_blank" rel="noopener">▶ '+esc(v.title)+'<small>'+esc([v.type,v.source,v.ref,v.at?v.at+" 지점":""].filter(Boolean).join(" · "))+' · 새 창</small></a>';});}
   else{h+='<h3>'+esc(part.title)+'</h3><p style="margin-bottom:8px">'+esc(part.sub)+'</p><p style="font-size:.9rem;color:#6a5d4b">'+esc(part.why)+'</p>';}
   h+='<div class="plist">'+part.places.map(id=>'<button data-id="'+id+'" class="'+(id===curPlace?"on":"")+'">'+esc(P[id].n)+'</button>').join("")+'</div>';
   pn.innerHTML=h;pn.querySelectorAll(".plist button").forEach(b=>b.onclick=()=>{stopPlay();selectPlace(b.dataset.id,true);});}
@@ -446,6 +451,19 @@ async function play(onlyRoute){
   if(tok!==playTok)return;caption("");curPlace=null;gPins.querySelectorAll(".pin").forEach(g=>g.classList.remove("hot"));renderPanel();animateView(partBox(part),900);playing=false;setPlayBtn();}
 function stopPlay(){if(!playing)return;playing=false;playTok++;caption("");setPlayBtn();}
 function setPlayBtn(){const b=document.getElementById("playBtn");b.querySelector("i").textContent=playing?"■":"▶";b.querySelector("span").textContent=playing?"정지":"장면 재생";}
+/* 핀이 가까이 붙어 겹칠 때: 누른 위치에서 가장 가까운 핀(중심 기준, PC 18px·터치 24px 이내)을 연다 */
+(function(){let dx=0,dy=0,drag=false;
+  svg.addEventListener("pointerdown",e=>{dx=e.clientX;dy=e.clientY;drag=false;},true);
+  svg.addEventListener("pointermove",e=>{if(Math.hypot(e.clientX-dx,e.clientY-dy)>6)drag=true;},true);
+  svg.addEventListener("click",e=>{
+    if(e.__bmh||drag)return;
+    const R=(e.pointerType==="touch"||window.innerWidth<800)?24:18;let best=null,bd=1e9;
+    gPins.querySelectorAll(".pin").forEach(g=>{const h=g.querySelector(".hit")||g,r=h.getBoundingClientRect();if(!r.width)return;
+      const d=Math.hypot(r.left+r.width/2-e.clientX,r.top+r.height/2-e.clientY);if(d<=R&&d<bd){bd=d;best=g;}});
+    const nat=e.target.closest&&e.target.closest(".pin");
+    if(!best||best===nat)return;
+    e.stopImmediatePropagation();stopPlay();selectPlace(best.dataset.id,true);
+  },true);})();
 document.getElementById("playBtn").onclick=()=>play();
 
 // zoom / pan
